@@ -1,0 +1,3490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HAGERE.BET — ሀገሬ ቤት</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --crimson: #b81427;
+      --crimson-dark: #880d1b;
+      --yellow: #f7c600;
+      --green: #15803d;
+      --danger: #dc2626;
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --surface-2: #f9fafb;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    body.dark {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1a2333;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --border: #263246;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif; }
+
+    body {
+      background: radial-gradient(circle at top, rgba(184, 20, 39, 0.08), transparent 45%), var(--bg);
+      color: var(--text);
+      padding-bottom: 82px;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.16);
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: linear-gradient(135deg, var(--crimson), var(--crimson-dark));
+      padding: 9px 11px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+    }
+
+    .logo {
+      color: #fff; font-weight: 900; font-size: 13.5px; letter-spacing: 0.4px;
+      display: flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      user-select: none;
+    }
+
+    .header-actions {
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end;
+    }
+
+    .icon-btn {
+      width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 12px; cursor: pointer;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+
+    .btn-login-head {
+      background: rgba(0, 0, 0, 0.25); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 16px; padding: 5px 8px; font-weight: 700; font-size: 9.5px; cursor: pointer; white-space: nowrap;
+    }
+
+    .btn-register-head {
+      background: linear-gradient(135deg, #fde047, var(--yellow)); color: #111; border: none;
+      border-radius: 16px; padding: 5px 9px; font-weight: 900; font-size: 9.5px; cursor: pointer; white-space: nowrap;
+    }
+
+    .wallet-pill {
+      background: rgba(0, 0, 0, 0.32); color: #fff; border: 1px solid rgba(247, 198, 0, 0.45);
+      border-radius: 16px; padding: 5px 8px; font-size: 9.5px; font-weight: 800; white-space: nowrap;
+    }
+
+    .page-view { display: none; }
+    .page-view.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0.4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .ticker {
+      background: var(--surface); border-bottom: 1px solid var(--border); padding: 8px 12px;
+      font-size: 11.5px; white-space: nowrap; overflow: hidden;
+    }
+    .ticker-inner { display: inline-block; animation: marquee 18s linear infinite; }
+    .ticker strong { color: var(--crimson); }
+    @keyframes marquee { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+
+    .card {
+      background: var(--surface); margin: 12px; padding: 14px; border-radius: 16px;
+      border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .countdown-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .drop-left { display: flex; align-items: center; gap: 12px; }
+    .gift-ring {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: linear-gradient(135deg, rgba(184,20,39,0.14), rgba(247,198,0,0.18));
+      border: 2px solid var(--crimson); display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+    }
+    .timer { font-size: 18px; font-weight: 900; letter-spacing: 0.3px; }
+    .timer-sub { font-size: 11px; color: var(--muted); }
+    .bonus-badge {
+      background: rgba(184, 20, 39, 0.12); color: var(--crimson); font-weight: 800; font-size: 11px;
+      padding: 6px 10px; border-radius: 20px; margin-bottom: 4px; text-align: center;
+    }
+    .rules-link { font-size: 11px; color: var(--muted); text-align: right; cursor: pointer; }
+
+    .bonus-hint {
+      background: rgba(21, 128, 61, 0.12); color: #16a34a; border: 1px solid rgba(21, 128, 61, 0.3);
+      border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; margin-bottom: 12px; text-align: center;
+    }
+
+    .deposit-account-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; margin-bottom: 12px; font-size: 12px;
+    }
+    .deposit-account-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .copy-mini-btn {
+      border: none; border-radius: 8px; padding: 5px 9px; font-size: 10.5px; font-weight: 800;
+      background: var(--crimson); color: #fff; cursor: pointer;
+    }
+
+    .screenshot-box {
+      border: 1px dashed var(--border); border-radius: 12px; padding: 10px;
+      background: var(--surface-2); margin-bottom: 14px;
+    }
+    .screenshot-preview {
+      margin-top: 8px; width: 100%; max-height: 160px; object-fit: contain;
+      border-radius: 10px; display: none; border: 1px solid var(--border); background: #0b0f17;
+    }
+    .screenshot-preview.show { display: block; }
+
+    .promo-card {
+      margin: 0 12px 12px; border-radius: 18px;
+      background: linear-gradient(135deg, #9b1424 0%, #d92638 55%, #7f0f1c 100%);
+      color: #fff; padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 10px 24px rgba(184, 20, 39, 0.25);
+      position: relative; overflow: hidden; min-height: 146px;
+      background-size: cover; background-position: center;
+    }
+    .promo-card.has-banner {
+      align-items: flex-end; min-height: 195px; padding: 16px;
+    }
+    .promo-card.has-banner::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.78) 100%);
+      z-index: 0;
+    }
+    .promo-card > * { position: relative; z-index: 1; }
+    .promo-card.has-banner .promo-thumb { display: none; }
+    .promo-card h3 { font-size: 15px; font-weight: 900; margin-bottom: 4px; text-shadow: 0 2px 8px rgba(0,0,0,0.65); }
+    .promo-card p { font-size: 11.5px; opacity: 0.96; margin-bottom: 10px; line-height: 1.35; text-shadow: 0 2px 6px rgba(0,0,0,0.65); }
+    .find-btn {
+      background: var(--yellow); color: #111; border: none; border-radius: 20px;
+      padding: 8px 14px; font-size: 11.5px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .promo-thumb {
+      width: 78px; height: 78px; border-radius: 14px;
+      background: linear-gradient(135deg, #14532d, #f59e0b);
+      border: 2px solid rgba(255,255,255,0.28);
+      display: grid; place-items: center; text-align: center; font-weight: 900; font-size: 11px; padding: 6px; flex-shrink: 0;
+    }
+
+    .tabs {
+      display: flex; gap: 7px; overflow-x: auto; padding: 8px 12px;
+      background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      border: none; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 800;
+      white-space: nowrap; padding: 7px 10px; border-radius: 10px; cursor: pointer;
+    }
+    .tab.active { color: var(--crimson); background: rgba(184, 20, 39, 0.12); }
+
+    .filters { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    select, .text-input, .search-input {
+      width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 13px; outline: none;
+    }
+    .search-row { display: flex; gap: 8px; }
+    .primary-btn {
+      background: var(--crimson); color: #fff; border: none; border-radius: 12px;
+      padding: 11px 14px; font-weight: 800; font-size: 12px; cursor: pointer; white-space: nowrap;
+    }
+    .deposit-btn {
+      background: linear-gradient(135deg, #16a34a, var(--green)); color: #fff; border: none; border-radius: 12px;
+      padding: 12px 14px; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .withdraw-btn {
+      background: linear-gradient(135deg, #dc2626, var(--crimson-dark)); color: #fff; border: none; border-radius: 12px;
+      padding: 12px 14px; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+
+    .section { padding: 4px 12px 16px; }
+    .section-title {
+      font-size: 14.5px; font-weight: 900; margin: 14px 0 8px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .section-title span { display: flex; align-items: center; gap: 6px; }
+    .game-count { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .game-card {
+      aspect-ratio: 1 / 1; border-radius: 14px; padding: 9px;
+      display: flex; flex-direction: column; justify-content: flex-end; color: #fff;
+      font-weight: 900; font-size: 11px; text-align: center;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9); cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      position: relative; overflow: hidden; background-size: cover; background-position: center;
+      border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 6px 14px rgba(0,0,0,0.16);
+    }
+    .game-card::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,0.72) 100%);
+      pointer-events: none;
+    }
+    .game-card::before {
+      content: attr(data-brand); position: absolute; top: 6px; left: 6px; font-size: 8px;
+      background: rgba(0, 0, 0, 0.62); backdrop-filter: blur(4px); padding: 2px 6px; border-radius: 6px;
+      letter-spacing: 0.3px; z-index: 2;
+    }
+    .game-card:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.24); }
+    .game-card:active { transform: scale(0.96); }
+
+    .show-more-btn {
+      width: 100%; margin: 12px 0 4px; padding: 12px; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+
+    .wallet-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .ref-banner {
+      margin: 12px 12px 0; padding: 10px 12px; border-radius: 12px;
+      background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 700; display: none;
+    }
+    .ref-banner.show { display: block; }
+
+    .profile-hero {
+      margin: 12px; border-radius: 18px;
+      background: linear-gradient(135deg, #b81427 0%, #6f0915 100%);
+      color: #fff; padding: 18px 16px; box-shadow: 0 10px 24px rgba(184,20,39,0.22);
+    }
+    .profile-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+    .aff-tier-badge {
+      background: rgba(247, 198, 0, 0.2); color: var(--yellow); border: 1px solid rgba(247, 198, 0, 0.5);
+      font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 20px; display: inline-block; margin-bottom: 6px;
+    }
+    .profile-hero h3 { font-size: 19px; font-weight: 900; margin-bottom: 4px; }
+    .profile-hero p { font-size: 12px; opacity: 0.9; }
+    .aff-progress-meta { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 6px; }
+    .aff-progress-bar { height: 8px; background: rgba(255, 255, 255, 0.22); border-radius: 10px; overflow: hidden; }
+    .aff-progress-fill { height: 100%; background: var(--yellow); border-radius: 10px; transition: width 0.3s ease; }
+
+    .aff-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 0 12px 12px; }
+    .aff-stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .aff-stat-val { font-size: 18px; font-weight: 900; color: var(--crimson); }
+    .aff-stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .aff-share-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .aff-share-btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 10px; padding: 10px 6px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .aff-share-btn.tg { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+    .aff-share-btn.wa { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+
+    .aff-subtabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .aff-subtab {
+      flex: 1; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      border-radius: 10px; padding: 8px 6px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .aff-subtab.active { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+
+    .aff-ref-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 12px;
+    }
+    .aff-ref-item:last-child { border-bottom: none; }
+
+    .aff-status { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 12px; display: inline-block; }
+    .aff-status.active, .aff-status.approved, .aff-status.completed, .aff-status.credited { background: #dcfce7; color: #15803d; }
+    .aff-status.pending { background: #fef3c7; color: #b45309; }
+    .aff-status.rejected { background: #fee2e2; color: #b91c1c; }
+
+    .aff-tier-row {
+      display: flex; justify-content: space-between; align-items: center; padding: 10px;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); margin-bottom: 8px; font-size: 12px;
+    }
+    .aff-tier-row.current { border-color: var(--crimson); background: rgba(184,20,39,0.1); }
+
+    .method-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0; }
+    .method-btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 10px; padding: 10px 8px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .method-btn.selected { border-color: var(--crimson); background: var(--crimson); color: #fff; }
+
+    .empty-state { font-size: 12px; color: var(--muted); padding: 16px 8px; text-align: center; line-height: 1.5; }
+
+    /* Forced Dark Admin Panel */
+    #view-admin {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1a2333;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --border: #263246;
+      background: #0b0f17;
+      color: #f9fafb;
+      min-height: calc(100vh - 130px);
+      padding-bottom: 12px;
+    }
+    #view-admin .card { background: #131a26; border-color: #263246; color: #f9fafb; }
+    #view-admin select, #view-admin .text-input, #view-admin .search-input {
+      background: #0b0f17; color: #f9fafb; border-color: #263246;
+    }
+    #view-admin .aff-subtab { background: #1a2333; color: #cbd5e1; border-color: #263246; }
+    #view-admin .aff-subtab.active { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+
+    .admin-req-card {
+      border: 1px solid #263246; background: #1a2333; border-radius: 12px;
+      padding: 12px; margin-bottom: 10px; font-size: 12px; color: #f9fafb;
+    }
+    .admin-req-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .admin-thumb-btn {
+      margin-top: 8px; display: inline-flex; align-items: center; gap: 8px;
+      background: #0b0f17; border: 1px solid #334155; border-radius: 10px; padding: 6px;
+      color: #f9fafb; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .admin-thumb-btn img {
+      width: 48px; height: 48px; object-fit: cover; border-radius: 7px; display: block;
+    }
+    .admin-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .approve-btn {
+      flex: 1; border: none; border-radius: 9px; padding: 8px; font-weight: 800; font-size: 11px;
+      background: var(--green); color: #fff; cursor: pointer;
+    }
+    .reject-btn {
+      flex: 1; border: none; border-radius: 9px; padding: 8px; font-weight: 800; font-size: 11px;
+      background: var(--danger); color: #fff; cursor: pointer;
+    }
+    .admin-game-row {
+      border: 1px solid #263246; background: #1a2333; border-radius: 12px;
+      padding: 10px; margin-bottom: 10px; display: grid; gap: 8px; color: #f9fafb;
+    }
+    .admin-game-preview {
+      height: 58px; border-radius: 10px; background-size: cover; background-position: center;
+      display: flex; align-items: flex-end; padding: 6px 8px; color: #fff; font-weight: 800; font-size: 12px;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.85);
+    }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Dark Admin PIN Modal */
+    .pin-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      display: none; align-items: center; justify-content: center; z-index: 150;
+      padding: 18px; backdrop-filter: blur(4px);
+    }
+    .pin-overlay.open { display: flex; }
+    .pin-box {
+      width: 100%; max-width: 360px; background: #111827; color: #f9fafb;
+      border: 1px solid #263246; border-radius: 18px; padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+    }
+    .pin-box h3 { font-size: 16px; font-weight: 900; margin-bottom: 4px; }
+    .pin-box p { font-size: 12px; color: #9ca3af; margin-bottom: 14px; }
+    .pin-input {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #334155;
+      background: #0b0f17; color: #fff; font-size: 15px; letter-spacing: 3px; text-align: center;
+      outline: none; margin-bottom: 10px;
+    }
+    .pin-error { color: #f87171; font-size: 11.5px; min-height: 16px; margin-bottom: 10px; text-align: center; }
+    .pin-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pin-cancel {
+      border: 1px solid #334155; background: #1f2937; color: #e5e7eb;
+      border-radius: 12px; padding: 11px; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .pin-login {
+      border: none; background: linear-gradient(135deg, var(--crimson), var(--crimson-dark)); color: #fff;
+      border-radius: 12px; padding: 11px; font-weight: 900; font-size: 13px; cursor: pointer;
+    }
+
+    /* Screenshot Lightbox Modal */
+    .img-lightbox {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9);
+      display: none; align-items: center; justify-content: center; flex-direction: column;
+      z-index: 250; padding: 16px; gap: 12px;
+    }
+    .img-lightbox.open { display: flex; }
+    .img-lightbox img {
+      max-width: 100%; max-height: 82vh; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2); object-fit: contain;
+    }
+    .lightbox-close {
+      border: none; border-radius: 12px; padding: 10px 18px;
+      background: var(--crimson); color: #fff; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 40;
+      backdrop-filter: blur(12px);
+    }
+    .nav-item {
+      border: none; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 700; cursor: pointer; min-width: 90px;
+    }
+    .nav-item.active { color: var(--crimson); }
+    .nav-icon { font-size: 18px; }
+
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.62);
+      display: none; align-items: flex-end; justify-content: center; z-index: 100;
+      backdrop-filter: blur(3px);
+    }
+    .overlay.open { display: flex; }
+    .sheet {
+      width: 100%; max-width: 480px; background: var(--surface); color: var(--text);
+      border-radius: 22px 22px 0 0; padding: 12px 18px 24px; position: relative; animation: slideUp 0.22s ease;
+      max-height: 92vh; overflow-y: auto;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .handle { width: 44px; height: 5px; border-radius: 10px; background: #9ca3af; margin: 0 auto 14px; opacity: 0.5; }
+    .close-sheet {
+      position: absolute; top: 14px; right: 16px; width: 32px; height: 32px; border-radius: 50%;
+      border: none; background: var(--surface-2); color: var(--text); font-size: 16px; cursor: pointer;
+    }
+
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+    .auth-tab {
+      border: none; border-radius: 12px; padding: 12px; font-weight: 800; font-size: 13px;
+      cursor: pointer; background: var(--surface-2); color: var(--muted);
+    }
+    .auth-tab.active { background: var(--crimson); color: #fff; }
+    .field-label { font-size: 12.5px; font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .forgot-link { color: var(--crimson); font-size: 11.5px; cursor: pointer; }
+    .phone-group { display: flex; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 14px; background: var(--surface); }
+    .phone-prefix { padding: 12px; background: var(--surface-2); color: var(--text); font-weight: 800; font-size: 13.5px; border-right: 1px solid var(--border); }
+    .phone-group input { border: none; flex: 1; padding: 12px; font-size: 14px; background: transparent; color: var(--text); outline: none; }
+    .password-group { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 12px; padding-right: 10px; margin-bottom: 14px; background: var(--surface); }
+    .password-group input { border: none; flex: 1; padding: 12px; font-size: 14px; background: transparent; color: var(--text); outline: none; }
+    .eye-btn { border: none; background: transparent; font-size: 16px; cursor: pointer; }
+    .affiliate-toggle {
+      border: 1px dashed rgba(184,20,39,0.45); border-radius: 12px; padding: 12px; color: var(--crimson);
+      font-weight: 800; font-size: 12.5px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 12px;
+    }
+    .affiliate-box { display: none; margin-bottom: 14px; }
+    .affiliate-box.show { display: block; }
+    .submit-auth { width: 100%; padding: 14px; border: none; border-radius: 12px; background: linear-gradient(135deg, var(--crimson), var(--crimson-dark)); color: #fff; font-weight: 900; font-size: 13.5px; cursor: pointer; }
+
+    .toast {
+      position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94); color: #fff; padding: 10px 16px;
+      border-radius: 20px; font-size: 12px; font-weight: 700; display: none; z-index: 200; white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .rules-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin: 10px 0 16px; font-size: 13px; line-height: 1.55;
+    }
+    .rules-box strong { color: var(--crimson); }
+
+    /* =========================================
+       EMBEDDED AVIATOR GAME STYLES
+    ========================================= */
+    #view-aviator {
+      background: #101112;
+      color: #fff;
+      min-height: calc(100vh - 60px);
+      padding-bottom: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .av-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; background: #1b1c1d; border-bottom: 1px solid #2b2d30;
+    }
+    .av-back-btn {
+      background: #252729; color: #fff; border: 1px solid #3a3d42;
+      border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .av-brand {
+      color: #e50539; font-size: 20px; font-weight: 900; font-style: italic;
+      letter-spacing: -0.5px; text-shadow: 0 0 8px rgba(229,5,57,0.35);
+    }
+    .av-bal { display: flex; align-items: baseline; gap: 4px; }
+    .av-bal-val { color: #28a909; font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .av-bal-cur { color: #8a8d93; font-size: 11px; font-weight: 700; }
+    .av-history-wrap {
+      display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: #141516;
+    }
+    .av-history-bar {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: none;
+    }
+    .av-history-bar::-webkit-scrollbar { display: none; }
+    .av-hist-pill {
+      flex-shrink: 0; font-size: 11.5px; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; background: #1a1b1e; border: 1px solid #2c2f34; font-variant-numeric: tabular-nums;
+    }
+    .av-hist-blue { color: #34b4ff; }
+    .av-hist-purple { color: #a855f7; }
+    .av-hist-pink { color: #f050b8; }
+
+    .av-stage-pad { padding: 0 8px; }
+    .av-stage {
+      position: relative; width: 100%; height: 255px; background: #08080a;
+      border-radius: 12px; overflow: hidden; border: 1px solid #2a2c30;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    @keyframes spinRays { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .sunburst-rays {
+      position: absolute; width: 240%; height: 240%; left: -120%; bottom: -120%;
+      background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.032) 0deg 6deg, transparent 6deg 15deg);
+      animation: spinRays 75s linear infinite; pointer-events: none;
+    }
+    .av-aura {
+      position: absolute; width: 220px; height: 220px; border-radius: 999px;
+      filter: blur(65px); opacity: 0; transition: all 0.6s ease; pointer-events: none;
+    }
+    .av-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; }
+    .av-overlay {
+      position: relative; z-index: 20; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; pointer-events: none;
+      width: 100%; padding: 0 16px; margin-top: 12px;
+    }
+    .av-hidden { display: none !important; }
+    .av-wait-box { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 260px; }
+    .av-official { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; color: #e50539; text-transform: uppercase; }
+    .av-sync-row { display: flex; align-items: center; gap: 8px; }
+    .av-sync-badge {
+      background: rgba(40,169,9,0.2); border: 1px solid rgba(40,169,9,0.6);
+      color: #3ce016; font-size: 9.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    }
+    .av-progress-track { width: 100%; height: 6px; background: #2a2c30; border-radius: 999px; overflow: hidden; }
+    .av-progress-fill { height: 100%; background: #e50539; width: 100%; transition: width 0.08s linear; }
+    .av-wait-text { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; color: #b0b3b8; text-transform: uppercase; }
+    .av-mult {
+      font-size: 52px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums;
+      text-shadow: 0 4px 16px rgba(0,0,0,0.85);
+    }
+    .av-flew { font-size: 18px; font-weight: 800; color: #fff; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }
+    .av-crash-mult {
+      font-size: 52px; font-weight: 900; color: #e50539; font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 24px rgba(229,5,57,0.55);
+    }
+    .av-players-pill {
+      position: absolute; bottom: 10px; right: 10px; z-index: 20;
+      display: flex; align-items: center; gap: 6px; background: rgba(24,25,27,0.85);
+      border: 1px solid #34373c; border-radius: 999px; padding: 2px 10px 2px 4px;
+      font-size: 11px; font-weight: 800; color: #fff;
+    }
+    .av-avatars { display: flex; }
+    .av-avatar {
+      width: 20px; height: 20px; border-radius: 999px; border: 1px solid #18191b;
+      display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800;
+      margin-left: -6px; color: #fff;
+    }
+    .av-avatar:first-child { margin-left: 0; }
+
+    .av-panels { padding: 10px 8px 0; display: flex; flex-direction: column; gap: 10px; }
+    .av-panel { background: #1b1c1d; border-radius: 12px; padding: 10px; border: 1px solid #2c2f33; }
+    .av-mode-wrap { display: flex; justify-content: center; margin-bottom: 10px; }
+    .av-mode-tabs {
+      display: inline-flex; background: #121314; border-radius: 999px; padding: 2px;
+      border: 1px solid #2b2e33; width: 176px;
+    }
+    .av-mode-btn {
+      flex: 1; border: none; padding: 4px 0; border-radius: 999px; font-size: 11px;
+      font-weight: 700; background: transparent; color: #8a8d93; cursor: pointer;
+    }
+    .av-mode-btn.active { background: #2c2f33; color: #fff; }
+    .av-panel-body { display: flex; align-items: stretch; gap: 10px; }
+    .av-left { width: 46%; display: flex; flex-direction: column; gap: 6px; }
+    .av-stepper {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #0e0f10; border-radius: 999px; padding: 4px 6px; border: 1px solid #2c2f33;
+    }
+    .av-step-btn {
+      width: 24px; height: 24px; border-radius: 999px; border: none; background: #242629;
+      color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+    .av-amount-input {
+      width: 100%; background: transparent; border: none; text-align: center; color: #fff;
+      font-weight: 800; font-size: 13.5px; outline: none; font-variant-numeric: tabular-nums;
+    }
+    .av-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .av-preset-btn {
+      background: #232528; border: none; color: #c7c9ce; border-radius: 999px;
+      padding: 4px 0; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .av-auto-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #121314; border-radius: 8px; padding: 4px 8px; border: 1px solid #2c2f33;
+      font-size: 10px; color: #8a8d93;
+    }
+    .av-auto-input {
+      width: 48px; background: transparent; border: none; text-align: right;
+      color: #fff; font-weight: 800; font-size: 11px; outline: none;
+    }
+    .av-action-btn {
+      flex: 1; border-radius: 16px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; color: #fff; cursor: pointer; padding: 8px;
+    }
+    .av-action-btn:active { transform: scale(0.98); }
+    .btn-cashout {
+      background: linear-gradient(180deg, #f39c12 0%, #d35400 100%);
+      border: 1px solid #f6b93b;
+      box-shadow: 0 2px 10px rgba(211, 84, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .btn-bet {
+      background: linear-gradient(180deg, #28a909 0%, #1e8206 100%);
+      border: 1px solid #5ee239;
+      box-shadow: 0 2px 10px rgba(40, 169, 9, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .btn-cancel {
+      background: linear-gradient(180deg, #d0021b 0%, #a50115 100%);
+      border: 1px solid #ff4757;
+      box-shadow: 0 2px 10px rgba(208, 2, 27, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .av-btn-title { font-size: 17px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }
+    .av-btn-sub { font-size: 12.5px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .av-feed-wrap { padding: 12px 8px 0; }
+    .av-feed-card { background: #1b1c1d; border-radius: 12px; border: 1px solid #2c2f33; overflow: hidden; }
+    .av-feed-tabs-wrap { display: flex; justify-content: center; padding: 8px; border-bottom: 1px solid #25272a; }
+    .av-feed-tabs {
+      display: inline-flex; background: #121314; border-radius: 999px; padding: 2px;
+      border: 1px solid #2a2d32; width: 100%; max-width: 300px;
+    }
+    .av-feed-tab {
+      flex: 1; border: none; padding: 4px 0; border-radius: 999px; font-size: 11px;
+      font-weight: 700; background: transparent; color: #8a8d93; cursor: pointer;
+    }
+    .av-feed-tab.active { background: #2c2f33; color: #fff; }
+    .av-feed-stats {
+      padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #25272a;
+    }
+    .av-feed-total { font-size: 16px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+    .av-feed-sub { font-size: 10px; color: #8a8d93; }
+    .av-feed-prog { width: 100%; height: 4px; background: #121314; }
+    .av-feed-prog-fill { height: 100%; background: #28a909; width: 0%; transition: width 0.3s ease; }
+    .av-feed-head {
+      display: grid; grid-template-columns: 1.2fr 1fr 0.7fr 1fr; padding: 6px 12px;
+      font-size: 10px; font-weight: 600; color: #7f8389; border-bottom: 1px solid #232528;
+    }
+    .av-feed-list { max-height: 220px; overflow-y: auto; scrollbar-width: none; }
+    .av-feed-list::-webkit-scrollbar { display: none; }
+    .av-feed-row {
+      display: grid; grid-template-columns: 1.2fr 1fr 0.7fr 1fr; align-items: center;
+      padding: 6px 12px; font-size: 11px; border-bottom: 1px solid #202225;
+    }
+    .av-feed-row.cashed { background: rgba(26,51,25,0.6); }
+    .av-toast-container {
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+      width: 92%; max-width: 420px; z-index: 300; display: flex; flex-direction: column; gap: 8px;
+      pointer-events: none;
+    }
+    @keyframes toastSlideIn { 0% { opacity: 0; transform: translateY(-20px) scale(0.95); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    .av-toast {
+      animation: toastSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      pointer-events: auto; display: flex; align-items: center; justify-content: space-between;
+      background: rgba(20,41,20,0.95); border: 1px solid rgba(58,166,58,0.7);
+      border-radius: 999px; padding: 6px 8px 6px 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+    }
+    .av-toast-win {
+      background: #4ca61c; border: 1px solid #8ce64c; border-radius: 999px;
+      padding: 4px 12px; text-align: center; color: #fff; font-size: 11px; font-weight: 800;
+    }
+
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo" id="brandLogo" onclick="handleLogoTap()">🎁 HAGERE.BET</div>
+    <div class="header-actions" id="headerActions">
+      <button class="icon-btn" id="themeToggle" title="Toggle Theme">🎨</button>
+      <button class="btn-login-head" onclick="openAuth('login')">LOGIN</button>
+      <button class="btn-register-head" onclick="openAuth('register')">REGISTER</button>
+    </div>
+  </header>
+
+  <div class="ticker">
+    <div class="ticker-inner">
+      🎁 First <strong>ETB 1,000</strong> deposit = <strong>ETB 1,000</strong> bonus! &nbsp;•&nbsp;
+      2519*****31 won <strong>ETB 312,500</strong> on Fortune Chests &nbsp;•&nbsp;
+      2519*****84 won <strong>ETB 98,200</strong> on Aviator
+    </div>
+  </div>
+
+  <div class="ref-banner" id="refBanner"></div>
+
+  <!-- 1. GAMES VIEW -->
+  <main class="page-view active" id="view-games">
+    <div class="card countdown-card">
+      <div class="drop-left">
+        <div class="gift-ring">🎁</div>
+        <div>
+          <div class="timer" id="timer">00h : 00m : 00s</div>
+          <div class="timer-sub">First deposit bonus</div>
+        </div>
+      </div>
+      <div id="countdownBonusBlock">
+        <div class="bonus-badge" id="countdownBonusBadge">ETB 1,000 Bonus</div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;">
+          <span class="rules-link" id="countdownRulesLink" onclick="showPromoRules()">Rules ⌄</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="promo-card" id="promoCard">
+      <div style="flex:1;min-width:0;">
+        <h3 id="promoTitleText">First Deposit: 1,000 Birr = 1,000 Birr Bonus!</h3>
+        <p id="promoDescText">Deposit ETB 1,000+ for the first time and get ETB 1,000 bonus instantly.</p>
+        <button class="find-btn" onclick="openWalletModal('deposit')">↓ Deposit Now</button>
+      </div>
+      <div class="promo-thumb" id="promoThumb">1,000<br>ETB<br>BONUS</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="filterTab(this, 'top')">🇪🇹 TOP ETHIOPIA</button>
+      <button class="tab" onclick="filterTab(this, 'all')">⊞ ALL</button>
+      <button class="tab" onclick="filterTab(this, 'history')">🕒 HISTORY</button>
+      <button class="tab" onclick="filterTab(this, 'hot')">🏆 HOT GAMES</button>
+      <button class="tab" onclick="filterTab(this, 'recommendations')">🚀 RECOMMENDATIONS</button>
+      <button class="tab" onclick="filterTab(this, 'rising')">✨ RISING STARS</button>
+    </div>
+
+    <div class="filters">
+      <select id="providerSelect" onchange="renderGames()">
+        <option value="all">SELECT PROVIDER</option>
+        <option value="Pragmatic">Pragmatic Play</option>
+        <option value="EGT">Amusnet / EGT</option>
+        <option value="Spribe">Spribe</option>
+        <option value="Kiron">Kiron</option>
+        <option value="Wazdan">Wazdan</option>
+        <option value="Playson">Playson</option>
+        <option value="Jili">Jili</option>
+        <option value="Smartsoft">Smartsoft</option>
+        <option value="3Oaks">3 Oaks</option>
+      </select>
+      <div class="search-row">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search games..." oninput="renderGames()" />
+        <button class="primary-btn" onclick="renderGames()">SEARCH</button>
+      </div>
+    </div>
+
+    <div class="section" id="gamesContainer"></div>
+  </main>
+
+  <!-- 2. PROFILE VIEW -->
+  <main class="page-view" id="view-profile">
+    <div class="profile-hero">
+      <div class="profile-hero-top">
+        <div>
+          <span class="aff-tier-badge" id="affTierBadge">BRONZE • 20%</span>
+          <h3 id="profilePhoneTitle">My Profile</h3>
+          <p>Affiliate Partner Hub • Only players who register via your referral link appear here.</p>
+        </div>
+        <div style="font-size:32px;">👤</div>
+      </div>
+
+      <div>
+        <div class="aff-progress-meta">
+          <span id="affProgressLabel">0 / 5 active referrals</span>
+          <span id="affNextTierLabel">Next: Silver (25%)</span>
+        </div>
+        <div class="aff-progress-bar">
+          <div class="aff-progress-fill" id="affProgressFill" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="aff-stats">
+      <div class="aff-stat-card">
+        <div class="aff-stat-val" id="walletBalanceDisplay">ETB 0</div>
+        <div class="aff-stat-lbl">Main Wallet Balance</div>
+      </div>
+      <div class="aff-stat-card">
+        <div class="aff-stat-val" id="affAvailable">ETB 0</div>
+        <div class="aff-stat-lbl">Affiliate Commission</div>
+      </div>
+      <div class="aff-stat-card">
+        <div class="aff-stat-val" id="affInvitedCount">0</div>
+        <div class="aff-stat-lbl">Invited Players</div>
+      </div>
+      <div class="aff-stat-card">
+        <div class="aff-stat-val" id="affActiveCount">0</div>
+        <div class="aff-stat-lbl">Deposited / Active</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4 style="font-size:14px;margin-bottom:4px;">Wallet Actions</h4>
+      <p style="font-size:11px;color:var(--muted);" id="profileBonusStatus">First deposit of ETB 1,000+ unlocks ETB 1,000 bonus.</p>
+      <div class="wallet-actions-grid">
+        <button type="button" class="deposit-btn" onclick="openWalletModal('deposit')">↓ DEPOSIT</button>
+        <button type="button" class="withdraw-btn" onclick="openWalletModal('withdraw')">↑ WITHDRAW</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4 style="font-size:14px;margin-bottom:8px;">Affiliate Link & Code</h4>
+      <div class="search-row" style="margin-bottom:8px;">
+        <input type="text" id="refLinkInput" class="search-input" readonly />
+        <button class="primary-btn" onclick="copyText('refLinkInput', 'Referral link copied!')">COPY</button>
+      </div>
+      <div class="search-row">
+        <input type="text" id="refCodeInput" class="search-input" readonly />
+        <button class="primary-btn" style="background:var(--crimson-dark);" onclick="copyText('refCodeInput', 'Promo code copied!')">CODE</button>
+      </div>
+
+      <div class="aff-share-row">
+        <button class="aff-share-btn tg" onclick="shareReferral('telegram')">✈️ Telegram</button>
+        <button class="aff-share-btn wa" onclick="shareReferral('whatsapp')">💬 WhatsApp</button>
+        <button class="aff-share-btn" onclick="copyText('refLinkInput', 'Link ready to share!')">🔗 Share</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="aff-subtabs">
+        <button class="aff-subtab active" onclick="switchAffTab(this, 'refs')">Referrals</button>
+        <button class="aff-subtab" onclick="switchAffTab(this, 'tiers')">Commission</button>
+        <button class="aff-subtab" onclick="switchAffTab(this, 'payouts')">Transactions</button>
+      </div>
+
+      <div id="aff-panel-refs">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <select id="affRefFilter" onchange="renderAffReferrals()" style="width:auto;padding:6px 10px;font-size:12px;">
+            <option value="all">All Status</option>
+            <option value="active">Active (Deposited)</option>
+            <option value="pending">Pending (No Deposit)</option>
+          </select>
+          <span style="font-size:11px;color:var(--muted);">Real invites only</span>
+        </div>
+        <div id="affReferralsList"></div>
+      </div>
+
+      <div id="aff-panel-tiers" style="display:none;">
+        <div class="aff-tier-row" id="tier-bronze">
+          <div><strong>Bronze</strong><div style="font-size:11px;color:var(--muted);">0 – 4 active referrals</div></div>
+          <strong>20%</strong>
+        </div>
+        <div class="aff-tier-row" id="tier-silver">
+          <div><strong>Silver</strong><div style="font-size:11px;color:var(--muted);">5 – 19 active referrals</div></div>
+          <strong>25%</strong>
+        </div>
+        <div class="aff-tier-row" id="tier-gold">
+          <div><strong>Gold</strong><div style="font-size:11px;color:var(--muted);">20 – 49 active referrals</div></div>
+          <strong>30%</strong>
+        </div>
+        <div class="aff-tier-row" id="tier-vip">
+          <div><strong>VIP Platinum</strong><div style="font-size:11px;color:var(--muted);">50+ active referrals</div></div>
+          <strong>35%</strong>
+        </div>
+      </div>
+
+      <div id="aff-panel-payouts" style="display:none;">
+        <div id="affPayoutsList"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 3. HIDDEN DARK ADMIN PANEL VIEW -->
+  <main class="page-view" id="view-admin">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <div>
+          <h3 style="font-size:16px;font-weight:900;">🛡️ Admin Panel</h3>
+          <p style="font-size:11px;color:#9ca3af;">Live Supabase Requests & Games/Banners Sync</p>
+        </div>
+        <button class="btn-login-head" onclick="lockAdmin()">HIDE & LOCK</button>
+      </div>
+
+      <div class="aff-subtabs">
+        <button class="aff-subtab active" id="admTabReq" onclick="switchAdminTab('requests')">Requests</button>
+        <button class="aff-subtab" id="admTabUsers" onclick="switchAdminTab('users')">Users</button>
+        <button class="aff-subtab" id="admTabGames" onclick="switchAdminTab('games')">Games</button>
+        <button class="aff-subtab" id="admTabPromo" onclick="switchAdminTab('promo')">Promo</button>
+      </div>
+
+      <div id="admin-panel-requests">
+        <div class="two-col" style="margin-bottom:10px;">
+          <select id="adminReqType" onchange="renderAdminRequests()">
+            <option value="ALL">All Requests</option>
+            <option value="DEPOSIT">Deposit Only</option>
+            <option value="WITHDRAW">Withdraw Only</option>
+          </select>
+          <select id="adminReqStatus" onchange="renderAdminRequests()">
+            <option value="PENDING">Pending First / All</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+        </div>
+        <div id="adminRequestsList"></div>
+      </div>
+
+      <div id="admin-panel-users" style="display:none;">
+        <div class="two-col" style="margin-bottom:10px;">
+          <input type="text" id="adminUserSearch" class="search-input" placeholder="Search phone or ref code..." oninput="renderAdminUsers()" />
+          <button type="button" class="primary-btn" onclick="syncUsersFromSupabase()">↻ Sync Users</button>
+        </div>
+        <div id="adminUsersSummary" style="font-size:11.5px;color:#9ca3af;margin-bottom:8px;"></div>
+        <div id="adminUsersList"></div>
+      </div>
+
+      <div id="admin-panel-games" style="display:none;">
+        <div class="admin-game-row" style="background:#111827;">
+          <strong style="font-size:12px;">↓ Add New Game</strong>
+          <input type="text" id="newGameName" class="text-input" placeholder="Game name" />
+          <div class="two-col">
+            <select id="newGameCat">
+              <option value="top">Top Ethiopia</option>
+              <option value="hot">Hot Games</option>
+              <option value="recommendations">Recommendations</option>
+              <option value="rising">Rising Stars</option>
+            </select>
+            <select id="newGameProvider">
+              <option value="Pragmatic">Pragmatic</option>
+              <option value="EGT">EGT</option>
+              <option value="Spribe">Spribe</option>
+              <option value="Kiron">Kiron</option>
+              <option value="Wazdan">Wazdan</option>
+              <option value="Playson">Playson</option>
+              <option value="Jili">Jili</option>
+              <option value="Smartsoft">Smartsoft</option>
+              <option value="3Oaks">3Oaks</option>
+            </select>
+          </div>
+          <input type="text" id="newGameBanner" class="text-input" placeholder="Banner Image URL or CSS gradient" />
+          <button type="button" class="deposit-btn" onclick="addNewGameFromAdmin()">Add Game</button>
+        </div>
+
+        <input type="text" id="adminGameSearch" class="search-input" style="margin-bottom:10px;" placeholder="Filter games to edit name/banner..." oninput="renderAdminGames()" />
+        <div id="adminGamesList"></div>
+      </div>
+
+      <div id="admin-panel-promo" style="display:none;">
+        <div class="admin-game-row" style="background:#111827;">
+          <strong style="font-size:13px;">🎁 First Deposit Bonus & Promo Card Settings</strong>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="promoEnabledCheckbox" checked style="width:18px;height:18px;accent-color:var(--crimson);" />
+            <span>Enable 1,000+ ETB Bonus Banner, Timer & Auto Bonus</span>
+          </label>
+          <input type="text" id="promoTitleInput" class="text-input" placeholder="Promo Title (e.g. First Deposit: 1,000 Birr = 1,000 Birr Bonus!)" />
+          <textarea id="promoDescInput" class="text-input" rows="3" style="resize:vertical;" placeholder="Promo Details / Description..."></textarea>
+          <div class="two-col">
+            <input type="text" id="promoBadgeInput" class="text-input" placeholder="Badge text (e.g. ETB 1,000 Bonus)" />
+            <input type="text" id="promoThumbTextInput" class="text-input" placeholder="Thumb text (e.g. 1,000 ETB BONUS)" />
+          </div>
+          <div class="screenshot-box" style="margin-bottom:4px;background:#0b0f17;border-color:#334155;">
+            <div class="field-label" style="margin-bottom:6px;">
+              <span>Custom Promo Banner Photo (Upload)</span>
+              <span style="font-size:10.5px;color:#9ca3af;">Or paste Image URL below</span>
+            </div>
+            <input type="file" id="promoImageFileInput" accept="image/*" onchange="handlePromoImageChange(event)" />
+            <img id="promoImagePreview" class="screenshot-preview" alt="Promo image preview" />
+          </div>
+          <input type="text" id="promoImageUrlInput" class="text-input" placeholder="Custom Banner Image URL (optional)" oninput="previewPromoUrlChange()" />
+          <div class="admin-actions">
+            <button type="button" class="approve-btn" onclick="savePromoSettingsFromAdmin()">Save Promo Settings</button>
+            <button type="button" class="reject-btn" onclick="resetPromoSettings()">Reset Default</button>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 4. EMBEDDED AVIATOR GAME VIEW -->
+  <main class="page-view" id="view-aviator">
+    <div id="av-toast-container" class="av-toast-container"></div>
+
+    <div class="av-header">
+      <button type="button" class="av-back-btn" onclick="closeAviatorGame()">← Games</button>
+      <span class="av-brand">Aviator</span>
+      <div class="av-bal">
+        <span id="av-user-balance" class="av-bal-val">0.00</span>
+        <span class="av-bal-cur">ETB</span>
+      </div>
+    </div>
+
+    <div class="av-history-wrap">
+      <div id="av-history-bar" class="av-history-bar"></div>
+    </div>
+
+    <div class="av-stage-pad">
+      <div class="av-stage">
+        <div class="sunburst-rays"></div>
+        <div id="av-stage-aura" class="av-aura"></div>
+        <canvas id="av-game-canvas" class="av-canvas"></canvas>
+
+        <div class="av-overlay">
+          <div id="av-phase-waiting" class="av-wait-box">
+            <span class="av-official">OFFICIAL GAME</span>
+            <div class="av-sync-row">
+              <span style="color:#fff;font-weight:900;font-style:italic;font-size:19px;">Aviator</span>
+              <span style="color:#5c6066;">|</span>
+              <span class="av-sync-badge">TIME-SYNCED</span>
+            </div>
+            <div class="av-progress-track">
+              <div id="av-wait-progress" class="av-progress-fill"></div>
+            </div>
+            <span id="av-wait-text" class="av-wait-text">WAITING FOR NEXT ROUND (5.0s)</span>
+          </div>
+
+          <div id="av-phase-flying" class="av-hidden">
+            <span id="av-multiplier-display" class="av-mult">1.00x</span>
+          </div>
+
+          <div id="av-phase-crashed" class="av-hidden">
+            <div class="av-flew">FLEW AWAY!</div>
+            <div id="av-crash-multiplier-display" class="av-crash-mult">1.00x</div>
+          </div>
+        </div>
+
+        <div class="av-players-pill">
+          <div id="av-avatar-stack" class="av-avatars"></div>
+          <span id="av-live-player-count">184</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="av-panels">
+      <div class="av-panel">
+        <div class="av-mode-wrap">
+          <div class="av-mode-tabs">
+            <button type="button" onclick="avSetPanelMode(0, 'bet')" id="av-p0-mode-bet" class="av-mode-btn active">Bet</button>
+            <button type="button" onclick="avSetPanelMode(0, 'auto')" id="av-p0-mode-auto" class="av-mode-btn">Auto</button>
+          </div>
+        </div>
+        <div class="av-panel-body">
+          <div class="av-left">
+            <div class="av-stepper">
+              <button type="button" onclick="avAdjustBet(0, -100)" class="av-step-btn">−</button>
+              <input id="av-p0-amount" type="number" value="100.00" step="50" min="10" class="av-amount-input" onchange="avFormatBetInput(0)" />
+              <button type="button" onclick="avAdjustBet(0, 100)" class="av-step-btn">+</button>
+            </div>
+            <div class="av-presets">
+              <button type="button" onclick="avSetBetAmount(0, 50)" class="av-preset-btn">50</button>
+              <button type="button" onclick="avSetBetAmount(0, 100)" class="av-preset-btn">100</button>
+              <button type="button" onclick="avSetBetAmount(0, 500)" class="av-preset-btn">500</button>
+              <button type="button" onclick="avSetBetAmount(0, 1000)" class="av-preset-btn">1000</button>
+            </div>
+            <div id="av-p0-auto-row" class="av-auto-row av-hidden">
+              <span>Auto Cash Out</span>
+              <div>
+                <input id="av-p0-auto-mult" type="number" value="2.00" step="0.1" min="1.05" class="av-auto-input" />
+                <span>x</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="av-p0-action-btn" onclick="avHandlePanelAction(0)" class="av-action-btn btn-bet">
+            <span id="av-p0-btn-title" class="av-btn-title">Bet</span>
+            <span id="av-p0-btn-sub" class="av-btn-sub">100.00 ETB</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="av-panel">
+        <div class="av-mode-wrap">
+          <div class="av-mode-tabs">
+            <button type="button" onclick="avSetPanelMode(1, 'bet')" id="av-p1-mode-bet" class="av-mode-btn active">Bet</button>
+            <button type="button" onclick="avSetPanelMode(1, 'auto')" id="av-p1-mode-auto" class="av-mode-btn">Auto</button>
+          </div>
+        </div>
+        <div class="av-panel-body">
+          <div class="av-left">
+            <div class="av-stepper">
+              <button type="button" onclick="avAdjustBet(1, -100)" class="av-step-btn">−</button>
+              <input id="av-p1-amount" type="number" value="200.00" step="50" min="10" class="av-amount-input" onchange="avFormatBetInput(1)" />
+              <button type="button" onclick="avAdjustBet(1, 100)" class="av-step-btn">+</button>
+            </div>
+            <div class="av-presets">
+              <button type="button" onclick="avSetBetAmount(1, 50)" class="av-preset-btn">50</button>
+              <button type="button" onclick="avSetBetAmount(1, 100)" class="av-preset-btn">100</button>
+              <button type="button" onclick="avSetBetAmount(1, 500)" class="av-preset-btn">500</button>
+              <button type="button" onclick="avSetBetAmount(1, 1000)" class="av-preset-btn">1000</button>
+            </div>
+            <div id="av-p1-auto-row" class="av-auto-row av-hidden">
+              <span>Auto Cash Out</span>
+              <div>
+                <input id="av-p1-auto-mult" type="number" value="2.50" step="0.1" min="1.05" class="av-auto-input" />
+                <span>x</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="av-p1-action-btn" onclick="avHandlePanelAction(1)" class="av-action-btn btn-bet">
+            <span id="av-p1-btn-title" class="av-btn-title">Bet</span>
+            <span id="av-p1-btn-sub" class="av-btn-sub">200.00 ETB</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="av-feed-wrap">
+      <div class="av-feed-card">
+        <div class="av-feed-tabs-wrap">
+          <div class="av-feed-tabs">
+            <button type="button" onclick="avSwitchFeedTab('all')" id="av-tab-all" class="av-feed-tab active">All Bets</button>
+            <button type="button" onclick="avSwitchFeedTab('previous')" id="av-tab-previous" class="av-feed-tab">Previous</button>
+            <button type="button" onclick="avSwitchFeedTab('top')" id="av-tab-top" class="av-feed-tab">Top</button>
+          </div>
+        </div>
+        <div class="av-feed-stats">
+          <div>
+            <span id="av-feed-bet-count" style="font-size:11px;color:#b0b3b8;font-weight:700;">0/0 Bets</span>
+          </div>
+          <div style="text-align:right;">
+            <div id="av-feed-total-win" class="av-feed-total">0.00</div>
+            <div class="av-feed-sub">Total win ETB</div>
+          </div>
+        </div>
+        <div class="av-feed-prog"><div id="av-feed-progress-bar" class="av-feed-prog-fill"></div></div>
+        <div class="av-feed-head">
+          <div>Player</div>
+          <div style="text-align:right;">Bet ETB</div>
+          <div style="text-align:center;">X</div>
+          <div style="text-align:right;">Win ETB</div>
+        </div>
+        <div id="av-bets-feed-list" class="av-feed-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Dark Admin PIN Modal (Login + Cancel) -->
+  <div class="pin-overlay" id="adminPinOverlay" onclick="closePinOnBackdrop(event)">
+    <div class="pin-box">
+      <h3>🛡️ Admin PIN</h3>
+      <p>Enter your admin PIN to open the dark admin panel.</p>
+      <form onsubmit="submitAdminPin(event)">
+        <input type="password" id="adminPinInput" class="pin-input" inputmode="numeric" placeholder="••••••" autocomplete="off" required />
+        <div class="pin-error" id="adminPinError"></div>
+        <div class="pin-actions">
+          <button type="button" class="pin-cancel" onclick="closeAdminPinModal()">Cancel</button>
+          <button type="submit" class="pin-login">Login</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Screenshot Fullscreen Lightbox -->
+  <div class="img-lightbox" id="imgLightbox" onclick="closeImageLightbox(event)">
+    <img id="lightboxImg" src="" alt="Deposit Screenshot" />
+    <button type="button" class="lightbox-close" onclick="closeImageLightbox()">Close</button>
+  </div>
+
+  <!-- Fixed Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-games" onclick="switchPage('games')">
+      <span class="nav-icon">♠️</span>
+      <span>Games</span>
+    </button>
+    <button class="nav-item" id="nav-profile" onclick="switchPage('profile')">
+      <span class="nav-icon">👤</span>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <!-- Slide-up Login / Register Bottom Sheet -->
+  <div class="overlay" id="authOverlay" onclick="closeOnOverlay(event, 'authOverlay')">
+    <div class="sheet">
+      <div class="handle"></div>
+      <button class="close-sheet" onclick="closeAuth()">✕</button>
+
+      <div class="auth-tabs">
+        <button class="auth-tab" id="tabLogin" onclick="switchAuthTab('login')">🔒 Login</button>
+        <button class="auth-tab active" id="tabRegister" onclick="switchAuthTab('register')">📞 Register</button>
+      </div>
+
+      <form onsubmit="submitAuth(event)">
+        <div id="registerNameSection">
+          <div class="field-label"><span>Full Name</span></div>
+          <input type="text" id="registerNameInput" class="text-input" style="margin-bottom:14px;" placeholder="Enter your full name" />
+        </div>
+
+        <div class="field-label"><span>Phone Number</span></div>
+        <div class="phone-group">
+          <div class="phone-prefix">+251</div>
+          <input type="tel" id="phoneInput" placeholder="Enter phone number" required />
+        </div>
+
+        <div class="field-label">
+          <span>Password</span>
+          <span class="forgot-link" id="forgotLink" style="display:none;" onclick="showToast('Contact support with your registered phone')">Forgot?</span>
+        </div>
+        <div class="password-group">
+          <input type="password" id="passwordInput" placeholder="Create password (min 4 chars)" minlength="4" required />
+          <button type="button" class="eye-btn" onclick="togglePassword()">👁️</button>
+        </div>
+
+        <div id="affiliateSection">
+          <div class="affiliate-toggle" onclick="toggleAffiliate()">
+            <span>🎟️ Have an affiliate code?</span>
+            <span>⌄</span>
+          </div>
+          <div class="affiliate-box" id="affiliateBox">
+            <input type="text" id="authRefCodeInput" class="text-input" placeholder="Enter affiliate code (e.g. HAGERE91234)" />
+          </div>
+        </div>
+
+        <button type="submit" class="submit-auth" id="submitAuthBtn">REGISTER</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Slide-up Deposit / Withdraw Bottom Sheet -->
+  <div class="overlay" id="walletOverlay" onclick="closeOnOverlay(event, 'walletOverlay')">
+    <div class="sheet">
+      <div class="handle"></div>
+      <button class="close-sheet" onclick="closeWalletModal()">✕</button>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabDeposit" onclick="switchWalletMode('deposit')">↓ DEPOSIT</button>
+        <button type="button" class="auth-tab" id="tabWithdraw" onclick="switchWalletMode('withdraw')">↑ WITHDRAW</button>
+      </div>
+
+      <div class="bonus-hint" id="depositBonusHint">
+        🎁 First ETB 1,000+ deposit gets ETB 1,000 Bonus!
+      </div>
+
+      <div class="deposit-account-box" id="depositAccountBox">
+        <div class="deposit-account-row">
+          <div>
+            <strong id="depositMethodLabel">Telebirr Deposit Account</strong>
+            <div id="depositAccountNumber" style="font-size:13px;font-weight:900;margin-top:2px;">0912718927 — Atsede Tegbar</div>
+          </div>
+          <button type="button" class="copy-mini-btn" onclick="copyDepositAccount()">COPY</button>
+        </div>
+      </div>
+
+      <form onsubmit="submitWalletAction(event)">
+        <div class="field-label"><span>Payment Method</span></div>
+        <div class="method-grid">
+          <button type="button" class="method-btn selected" onclick="selectWalletMethod(this, 'Telebirr')">Telebirr</button>
+          <button type="button" class="method-btn" onclick="selectWalletMethod(this, 'Commercial Bank of Ethiopia')">Commercial Bank of Ethiopia</button>
+        </div>
+
+        <div class="field-label">
+          <span>Amount (ETB)</span>
+          <span id="walletLimitHint" style="font-size:11px;color:var(--muted);"></span>
+        </div>
+        <input type="number" id="walletAmountInput" class="text-input" style="margin-bottom:12px;" value="1000" min="200" required />
+
+        <div class="field-label"><span>Your Sender / Account Phone</span></div>
+        <input type="tel" id="walletPhoneInput" class="text-input" style="margin-bottom:12px;" placeholder="+251 9..." required />
+
+        <div class="screenshot-box" id="depositScreenshotBox">
+          <div class="field-label" style="margin-bottom:4px;">
+            <span>Deposit Screenshot (Optional/Proof)</span>
+            <span style="font-size:10.5px;color:var(--muted);">Tap to open in Admin</span>
+          </div>
+          <input type="file" id="depositScreenshotInput" accept="image/*" onchange="handleScreenshotChange(event)" />
+          <img id="depositScreenshotPreview" class="screenshot-preview" alt="Screenshot preview" />
+        </div>
+
+        <button type="submit" class="submit-auth" id="submitWalletBtn">SUBMIT DEPOSIT REQUEST</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Slide-up Cashback Rules Bottom Sheet -->
+  <div class="overlay" id="rulesOverlay" onclick="closeOnOverlay(event, 'rulesOverlay')">
+    <div class="sheet">
+      <div class="handle"></div>
+      <button class="close-sheet" onclick="closeRulesSheet()">✕</button>
+      <h3 style="font-size:16px;font-weight:900;margin-top:4px;">🎁 Cashback Rules — የካሽባክ ህጎች</h3>
+      <div class="rules-box" id="rulesModalBody">
+        ከ<strong>100 ብር</strong> በላይ ለተበሉ ሰዎች ከ100 ብር <strong>10%</strong> ተመላሽ (Cashback) ይደረጋል።
+      </div>
+      <button type="button" class="submit-auth" onclick="closeRulesSheet()">እሺ / OK</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ADMIN_PIN = "200210";
+    const ADMIN_PINS = ["200210"];
+    const ADMIN_PHONES = [];
+    const ADMINS_TABLE = "admins";
+    const BOT_USERNAME = "Hagere_bet_bot";
+    const DEPOSIT_ACCOUNTS = {
+      "Telebirr": { number: "0912718927", name: "Atsede Tegbar" },
+      "Commercial Bank of Ethiopia": { number: "1000747159975", name: "sema muluneh" },
+      "CBE": { number: "1000747159975", name: "sema muluneh" }
+    };
+
+    const SUPABASE_CONFIG = {
+      url: "https://srfcjtenzchdtannrajm.supabase.co",
+      anonKey: "sb_publishable_97uhEErCe03LAqV_bLvKHw_Lfo167gN",
+      usersTable: "users",
+      transactionsTable: "transactions",
+      gamesTable: "games",
+      requestsTable: "requests",
+      promoTable: "promo_settings"
+    };
+
+    const supabaseClient = (
+      window.supabase &&
+      SUPABASE_CONFIG.url.startsWith("https://") &&
+      SUPABASE_CONFIG.anonKey.length > 20
+    ) ? window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey) : null;
+
+    const defaultGames = [
+      { id: "g1", name: "Aviator", cat: "top", provider: "Spribe", bg: "linear-gradient(135deg,#0f172a,#dc2626)" },
+      { id: "g2", name: "Clover Flames", cat: "top", provider: "Playson", bg: "linear-gradient(135deg,#065f46,#eab308)" },
+      { id: "g3", name: "24 Coins Love", cat: "top", provider: "Wazdan", bg: "linear-gradient(135deg,#831843,#ef4444)" },
+      { id: "g4", name: "5 Lions Megaways", cat: "top", provider: "Pragmatic", bg: "linear-gradient(135deg,#7f1d1d,#eab308)" },
+      { id: "g5", name: "Minted Coins", cat: "top", provider: "Wazdan", bg: "linear-gradient(135deg,#064e3b,#22c55e)" },
+      { id: "g6", name: "Hot Slot 777 Crown", cat: "top", provider: "Wazdan", bg: "linear-gradient(135deg,#7f1d1d,#f59e0b)" },
+      { id: "g7", name: "24 Coins Hold", cat: "top", provider: "Wazdan", bg: "linear-gradient(135deg,#1e1b4b,#d97706)" },
+      { id: "g8", name: "Burning Classics 2", cat: "top", provider: "EGT", bg: "linear-gradient(135deg,#111827,#f97316)" },
+      { id: "g9", name: "Crash Chicken", cat: "top", provider: "Spribe", bg: "linear-gradient(135deg,#1f2937,#f97316)" },
+      { id: "g10", name: "Book of Money", cat: "top", provider: "Pragmatic", bg: "linear-gradient(135deg,#991b1b,#ca8a04)" },
+      { id: "g11", name: "Energy Coins", cat: "top", provider: "Playson", bg: "linear-gradient(135deg,#1d4ed8,#eab308)" },
+      { id: "g12", name: "Coin Strike 3x3", cat: "top", provider: "Playson", bg: "linear-gradient(135deg,#1e3a8a,#facc15)" },
+      { id: "g13", name: "Royal Coins 2", cat: "top", provider: "Playson", bg: "linear-gradient(135deg,#78350f,#fbbf24)" },
+      { id: "g14", name: "Multi Hot 5", cat: "hot", provider: "EGT", bg: "linear-gradient(135deg,#1b5e20,#d97706)" },
+      { id: "g15", name: "27 Eternal Hot", cat: "hot", provider: "EGT", bg: "linear-gradient(135deg,#7f1d1d,#ea580c)" },
+      { id: "g16", name: "Burning Chilli X", cat: "hot", provider: "Pragmatic", bg: "linear-gradient(135deg,#450a0a,#b91c1c)" },
+      { id: "g17", name: "Hot to Burn", cat: "hot", provider: "Pragmatic", bg: "linear-gradient(135deg,#7c2d12,#ef4444)" },
+      { id: "g18", name: "Shining Crown", cat: "hot", provider: "EGT", bg: "linear-gradient(135deg,#991b1b,#f59e0b)" },
+      { id: "g19", name: "Buffalo Hold & Win Extreme", cat: "hot", provider: "Playson", bg: "linear-gradient(135deg,#78350f,#b45309)" },
+      { id: "g20", name: "Super 7", cat: "hot", provider: "Pragmatic", bg: "linear-gradient(135deg,#831843,#f59e0b)" },
+      { id: "g21", name: "Burning Ice", cat: "hot", provider: "EGT", bg: "linear-gradient(135deg,#064e3b,#0284c7)" },
+      { id: "g22", name: "Crown of Fire", cat: "hot", provider: "Pragmatic", bg: "linear-gradient(135deg,#7f1d1d,#f97316)" },
+      { id: "g23", name: "888 Gold", cat: "hot", provider: "Pragmatic", bg: "linear-gradient(135deg,#14532d,#eab308)" },
+      { id: "g24", name: "Chicken Road 2", cat: "hot", provider: "Spribe", bg: "linear-gradient(135deg,#9a3412,#dc2626)" },
+      { id: "g25", name: "Keno", cat: "hot", provider: "Kiron", bg: "linear-gradient(135deg,#7f1d1d,#ca8a04)" },
+      { id: "g26", name: "Regal Fruits 1000", cat: "hot", provider: "EGT", bg: "linear-gradient(135deg,#581c87,#f59e0b)" },
+      { id: "g27", name: "Sizzling Blaze", cat: "hot", provider: "Wazdan", bg: "linear-gradient(135deg,#4c0519,#e11d48)" },
+      { id: "g28", name: "888 Dragons", cat: "hot", provider: "Pragmatic", bg: "linear-gradient(135deg,#14532d,#16a34a)" },
+      { id: "g29", name: "JetX", cat: "hot", provider: "Smartsoft", bg: "linear-gradient(135deg,#0f172a,#eab308)" },
+      { id: "g30", name: "Diamonds Power", cat: "hot", provider: "Playson", bg: "linear-gradient(135deg,#4c1d95,#eab308)" },
+      { id: "g31", name: "5 Dazzling Hot", cat: "recommendations", provider: "EGT", bg: "linear-gradient(135deg,#991b1b,#ea580c)" },
+      { id: "g32", name: "Green Slot", cat: "recommendations", provider: "EGT", bg: "linear-gradient(135deg,#064e3b,#10b981)" },
+      { id: "g33", name: "Cai Shen", cat: "recommendations", provider: "Pragmatic", bg: "linear-gradient(135deg,#7f1d1d,#eab308)" },
+      { id: "g34", name: "Bao Slot 5X", cat: "recommendations", provider: "Jili", bg: "linear-gradient(135deg,#831843,#ec4899)" },
+      { id: "g35", name: "Sugar Fiesta", cat: "recommendations", provider: "Pragmatic", bg: "linear-gradient(135deg,#be185d,#38bdf8)" },
+      { id: "g36", name: "Money Coming", cat: "recommendations", provider: "Jili", bg: "linear-gradient(135deg,#166534,#22c55e)" },
+      { id: "g37", name: "Jackpot Joker", cat: "recommendations", provider: "Jili", bg: "linear-gradient(135deg,#581c87,#eab308)" },
+      { id: "g38", name: "Fortune Gems 3", cat: "recommendations", provider: "Jili", bg: "linear-gradient(135deg,#92400e,#facc15)" },
+      { id: "g39", name: "Fortune Gems 2", cat: "recommendations", provider: "Jili", bg: "linear-gradient(135deg,#1e3a8a,#eab308)" },
+      { id: "g40", name: "Fortune Gems 500", cat: "recommendations", provider: "Jili", bg: "linear-gradient(135deg,#065f46,#eab308)" },
+      { id: "g41", name: "Chests of Cai Shen 2", cat: "recommendations", provider: "Pragmatic", bg: "linear-gradient(135deg,#0f766e,#f59e0b)" },
+      { id: "g42", name: "Orizon", cat: "recommendations", provider: "Smartsoft", bg: "linear-gradient(135deg,#6d28d9,#ec4899)" },
+      { id: "g43", name: "Clover Coins 4x4", cat: "recommendations", provider: "3Oaks", bg: "linear-gradient(135deg,#065f46,#16a34a)" },
+      { id: "g44", name: "Avia Masters", cat: "recommendations", provider: "Smartsoft", bg: "linear-gradient(135deg,#1e40af,#f97316)" },
+      { id: "g45", name: "3 Witch Pots", cat: "recommendations", provider: "3Oaks", bg: "linear-gradient(135deg,#4c1d95,#9333ea)" },
+      { id: "g46", name: "Fortune Chests", cat: "rising", provider: "3Oaks", bg: "linear-gradient(135deg,#78350f,#fbbf24)" },
+      { id: "g47", name: "Multi Hot Ways", cat: "rising", provider: "EGT", bg: "linear-gradient(135deg,#14532d,#eab308)" },
+      { id: "g48", name: "Blazing Crown", cat: "rising", provider: "EGT", bg: "linear-gradient(135deg,#7f1d1d,#d97706)" },
+      { id: "g49", name: "Aztec Gems", cat: "rising", provider: "Pragmatic", bg: "linear-gradient(135deg,#0f766e,#f59e0b)" },
+      { id: "g50", name: "Gold Gold Gold", cat: "rising", provider: "Pragmatic", bg: "linear-gradient(135deg,#581c87,#facc15)" },
+      { id: "g51", name: "Keno (Red)", cat: "rising", provider: "Kiron", bg: "linear-gradient(135deg,#881337,#be123c)" },
+      { id: "g52", name: "Clover Coins 3x3", cat: "rising", provider: "3Oaks", bg: "linear-gradient(135deg,#065f46,#22c55e)" },
+      { id: "g53", name: "Gold Gold Gold 5000", cat: "rising", provider: "Pragmatic", bg: "linear-gradient(135deg,#4c1d95,#eab308)" },
+      { id: "g54", name: "Fast Kenox", cat: "rising", provider: "Kiron", bg: "linear-gradient(135deg,#064e3b,#059669)" },
+      { id: "g55", name: "20 Super Hot", cat: "rising", provider: "EGT", bg: "linear-gradient(135deg,#7f1d1d,#ef4444)" },
+      { id: "g56", name: "Retro 777", cat: "rising", provider: "EGT", bg: "linear-gradient(135deg,#14532d,#dc2626)" }
+    ];
+
+    const sections = [
+      { id: "top", label: "🇪🇹 Top Ethiopia" },
+      { id: "hot", label: "🏆 Hot Games" },
+      { id: "recommendations", label: "🚀 Recommendations" },
+      { id: "rising", label: "✨ Rising Stars" }
+    ];
+
+    const STORAGE_KEY = "hagere_bet_state_v2";
+    const defaultPromo = {
+      enabled: true,
+      title: "First Deposit: 1,000 Birr = 1,000 Birr Bonus!",
+      description: "Deposit ETB 1,000+ for the first time and get ETB 1,000 bonus instantly.",
+      badge: "ETB 1,000 Bonus",
+      thumbText: "1,000\nETB\nBONUS",
+      image: ""
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("hagere_bet_state_v1") || localStorage.getItem("shamo_bet_state_v8");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            users: parsed.users || {},
+            currentUserPhone: parsed.currentUserPhone || null,
+            requests: parsed.requests || [],
+            games: Array.isArray(parsed.games) && parsed.games.length ? parsed.games : defaultGames,
+            promo: Object.assign({}, defaultPromo, parsed.promo || {})
+          };
+        }
+      } catch (e) {}
+      return { users: {}, currentUserPhone: null, requests: [], games: defaultGames, promo: Object.assign({}, defaultPromo) };
+    }
+
+    let state = loadState();
+    let isLoggedIn = Boolean(state.currentUserPhone && state.users[state.currentUserPhone]);
+    let adminUnlocked = false;
+    let logoTapCount = 0;
+    let logoTapTimer = null;
+    let pendingPage = null;
+    let currentTab = "top";
+    let authMode = "register";
+    let walletMode = "deposit";
+    let walletMethod = "Telebirr";
+    let pendingScreenshotData = "";
+    let historyList = [];
+    let incomingRefCode = "";
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function formatDateTime() {
+      return new Date().toLocaleString("en-GB", {
+        year: "numeric", month: "short", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+    }
+
+    function escapeAttr(v) {
+      return String(v ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function bannerStyle(bg) {
+      const clean = String(bg || "").trim();
+      if (!clean) return "background:linear-gradient(135deg,#1f2937,#b81427)";
+      if (clean.startsWith("linear-gradient") || clean.startsWith("radial-gradient")) {
+        return `background:${clean}`;
+      }
+      return `background-image:linear-gradient(180deg,rgba(0,0,0,0.18),rgba(0,0,0,0.78)),url('${escapeAttr(clean)}')`;
+    }
+
+    async function syncUserToSupabase(user) {
+      if (!supabaseClient || !user) return;
+      try {
+        const payload = {
+          phone: user.phone,
+          full_name: user.name || "",
+          password: user.password || "",
+          ref_code: user.refCode,
+          invited_by: user.invitedBy,
+          wallet_balance: Number(user.walletBalance || 0),
+          aff_commission: Number(user.affCommission || 0),
+          first_deposit_bonus_claimed: Boolean(user.firstDepositBonusClaimed)
+        };
+        await supabaseClient.from(SUPABASE_CONFIG.usersTable).upsert(payload, { onConflict: "phone" });
+      } catch (e) {}
+    }
+
+    async function recordTransactionToSupabase(user, tx) {
+      if (!supabaseClient || !user || !tx) return;
+      try {
+        await supabaseClient.from(SUPABASE_CONFIG.transactionsTable).insert([{
+          tx_id: tx.id, phone: user.phone, type: tx.type, method: tx.method,
+          amount: tx.amount, account_phone: tx.phone, status: tx.status, created_at: tx.datetime
+        }]);
+      } catch (e) {}
+    }
+
+    async function upsertGameToSupabase(game) {
+      if (!supabaseClient || !game) return false;
+      try {
+        const { error } = await supabaseClient.from(SUPABASE_CONFIG.gamesTable).upsert({
+          id: game.id, name: game.name, cat: game.cat, provider: game.provider, bg: game.bg,
+          updated_at: new Date().toISOString()
+        }, { onConflict: "id" });
+        if (error) {
+          console.error("Supabase games upsert error:", error);
+          showToast("Game sync error: " + (error.message || "check RLS"));
+          return false;
+        }
+        return true;
+      } catch (e) {
+        console.error("Supabase games exception:", e);
+        return false;
+      }
+    }
+
+    async function deleteGameFromSupabase(id) {
+      if (!supabaseClient || !id) return;
+      try {
+        await supabaseClient.from(SUPABASE_CONFIG.gamesTable).delete().eq("id", id);
+      } catch (e) {}
+    }
+
+    async function syncPromoToSupabase(promo) {
+      if (!supabaseClient || !promo) return false;
+      const basePayload = {
+        id: "default",
+        enabled: Boolean(promo.enabled),
+        title: promo.title || "",
+        description: promo.description || "",
+        badge: promo.badge || "",
+        thumb_text: promo.thumbText || "",
+        updated_at: new Date().toISOString()
+      };
+      try {
+        let { error } = await supabaseClient.from(SUPABASE_CONFIG.promoTable).upsert({
+          ...basePayload,
+          image: promo.image || ""
+        }, { onConflict: "id" });
+        if (error && promo.image && promo.image.startsWith("data:")) {
+          const retry = await supabaseClient.from(SUPABASE_CONFIG.promoTable).upsert({
+            ...basePayload,
+            image: ""
+          }, { onConflict: "id" });
+          error = retry.error;
+          if (!error) {
+            showToast("Promo text synced (use image URL for cross-device photo)");
+            return true;
+          }
+        }
+        if (error) {
+          console.error("Supabase promo upsert error:", error);
+          showToast("Promo sync error: " + (error.message || "check RLS"));
+          return false;
+        }
+        return true;
+      } catch (e) {
+        console.error("Supabase promo exception:", e);
+        return false;
+      }
+    }
+
+    async function fetchPromoFromSupabase() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from(SUPABASE_CONFIG.promoTable)
+          .select("*")
+          .eq("id", "default")
+          .maybeSingle();
+        if (error || !data) return;
+        state.promo = Object.assign({}, defaultPromo, {
+          enabled: data.enabled !== undefined ? Boolean(data.enabled) : true,
+          title: data.title || defaultPromo.title,
+          description: data.description || defaultPromo.description,
+          badge: data.badge || defaultPromo.badge,
+          thumbText: data.thumb_text || defaultPromo.thumbText,
+          image: data.image || ""
+        });
+        saveState();
+        renderPromoUI();
+        if (adminUnlocked) loadPromoForm();
+      } catch (e) {}
+    }
+
+    async function upsertRequestToSupabase(req) {
+      if (!supabaseClient || !req) return false;
+      const basePayload = {
+        id: req.id, user_phone: req.userPhone, type: req.type, method: req.method,
+        amount: Number(req.amount), account_phone: req.accountPhone,
+        to_account: req.toAccount || null, status: req.status, created_label: req.datetime
+      };
+      try {
+        const payload = { ...basePayload };
+        if (req.screenshot) payload.screenshot_url = req.screenshot;
+        let { error } = await supabaseClient.from(SUPABASE_CONFIG.requestsTable).upsert(payload, { onConflict: "id" });
+        if (error && req.screenshot) {
+          console.warn("Request upsert with screenshot failed, retrying without screenshot_url:", error.message);
+          const retry = await supabaseClient.from(SUPABASE_CONFIG.requestsTable).upsert(basePayload, { onConflict: "id" });
+          error = retry.error;
+          if (!error) {
+            showToast("Request synced to Supabase (screenshot too large for DB)");
+            return true;
+          }
+        }
+        if (error) {
+          console.error("Supabase requests upsert error:", error);
+          showToast("Supabase sync warning: " + (error.message || "check RLS/table"));
+          return false;
+        }
+        return true;
+      } catch (e) {
+        console.error("Supabase requests exception:", e);
+        showToast("Network error syncing request to Supabase");
+        return false;
+      }
+    }
+
+    async function fetchGamesFromSupabase() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from(SUPABASE_CONFIG.gamesTable)
+          .select("id,name,cat,provider,bg");
+        if (error || !Array.isArray(data) || !data.length) return;
+        const map = new Map(defaultGames.map(g => [g.id, g]));
+        data.forEach(row => {
+          map.set(row.id, {
+            id: row.id, name: row.name, cat: row.cat || "top",
+            provider: row.provider || "HAGERE.BET",
+            bg: row.bg || "linear-gradient(135deg,#0f172a,#dc2626)"
+          });
+        });
+        state.games = Array.from(map.values());
+        saveState();
+        renderPromoUI();
+        renderGames();
+        if (adminUnlocked) renderAdminGames();
+      } catch (e) {}
+    }
+
+    function mergeRequests(remoteList) {
+      const map = new Map();
+      (state.requests || []).forEach(r => { if (r && r.id) map.set(r.id, r); });
+      (remoteList || []).forEach(r => {
+        if (!r || !r.id) return;
+        const local = map.get(r.id);
+        map.set(r.id, {
+          ...(local || {}),
+          ...r,
+          screenshot: r.screenshot || (local && local.screenshot) || ""
+        });
+      });
+      state.requests = Array.from(map.values()).sort((a, b) => String(b.id).localeCompare(String(a.id)));
+    }
+
+    async function fetchRequestsFromSupabase() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from(SUPABASE_CONFIG.requestsTable)
+          .select("*")
+          .limit(100);
+        if (error || !Array.isArray(data) || !data.length) return;
+        const mapped = data.map(r => ({
+          id: r.id, userPhone: r.user_phone, type: r.type, method: r.method,
+          amount: Number(r.amount || 0), accountPhone: r.account_phone,
+          toAccount: r.to_account || "", datetime: r.created_label || r.created_at || "",
+          status: r.status || "PENDING",
+          screenshot: r.screenshot_url || ""
+        }));
+        mergeRequests(mapped);
+        saveState();
+        if (adminUnlocked) renderAdminRequests();
+      } catch (e) {}
+    }
+
+    function subscribeRealtime() {
+      if (!supabaseClient) return;
+      try {
+        supabaseClient
+          .channel("hagere-live-sync")
+          .on("postgres_changes", { event: "*", schema: "public", table: SUPABASE_CONFIG.gamesTable }, () => {
+            fetchGamesFromSupabase();
+          })
+          .on("postgres_changes", { event: "*", schema: "public", table: SUPABASE_CONFIG.requestsTable }, () => {
+            fetchRequestsFromSupabase();
+          })
+          .on("postgres_changes", { event: "*", schema: "public", table: SUPABASE_CONFIG.promoTable }, () => {
+            fetchPromoFromSupabase();
+          })
+          .subscribe();
+      } catch (e) {}
+    }
+
+    function getCurrentUser() {
+      if (!state.currentUserPhone) return null;
+      return state.users[state.currentUserPhone] || null;
+    }
+
+    function openAdminPinModal() {
+      const overlay = document.getElementById("adminPinOverlay");
+      const input = document.getElementById("adminPinInput");
+      const err = document.getElementById("adminPinError");
+      err.textContent = "";
+      input.value = "";
+      overlay.classList.add("open");
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeAdminPinModal() {
+      document.getElementById("adminPinOverlay").classList.remove("open");
+      document.getElementById("adminPinError").textContent = "";
+      document.getElementById("adminPinInput").value = "";
+    }
+
+    function closePinOnBackdrop(e) {
+      if (e.target.id === "adminPinOverlay") closeAdminPinModal();
+    }
+
+    async function isAuthorizedAdminPin(pin) {
+      if (ADMIN_PINS.includes(pin)) return true;
+      if (!supabaseClient) return false;
+      try {
+        const { data, error } = await supabaseClient
+          .from(ADMINS_TABLE)
+          .select("pin, active")
+          .eq("pin", pin)
+          .maybeSingle();
+        if (!error && data && (data.active === undefined || Boolean(data.active))) {
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    async function submitAdminPin(e) {
+      e.preventDefault();
+      const pin = document.getElementById("adminPinInput").value.trim();
+      const err = document.getElementById("adminPinError");
+      const ok = await isAuthorizedAdminPin(pin);
+      if (!ok) {
+        err.textContent = "Wrong Admin PIN";
+        return;
+      }
+      adminUnlocked = true;
+      sessionStorage.setItem("hagere_admin_unlocked", "1");
+      closeAdminPinModal();
+      switchPage("admin");
+      showToast("Admin panel unlocked");
+    }
+
+    function handleLogoTap() {
+      if (adminUnlocked) {
+        switchPage("admin");
+        return;
+      }
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 3500);
+      if (logoTapCount < 10) {
+        switchPage("games");
+        return;
+      }
+      logoTapCount = 0;
+      openAdminPinModal();
+    }
+
+    function openImageLightbox(src) {
+      if (!src) return;
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("imgLightbox").classList.add("open");
+    }
+
+    function closeImageLightbox(e) {
+      if (!e || e.target.id === "imgLightbox" || e.target.classList.contains("lightbox-close")) {
+        document.getElementById("imgLightbox").classList.remove("open");
+        document.getElementById("lightboxImg").src = "";
+      }
+    }
+
+    function handleScreenshotChange(event) {
+      const file = event.target.files && event.target.files[0];
+      const preview = document.getElementById("depositScreenshotPreview");
+      if (!file) {
+        pendingScreenshotData = "";
+        preview.src = "";
+        preview.classList.remove("show");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        pendingScreenshotData = String(ev.target.result || "");
+        preview.src = pendingScreenshotData;
+        preview.classList.add("show");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function detectReferralFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      let ref = (params.get("ref") || "").trim().toUpperCase();
+
+      if (!ref && window.Telegram && window.Telegram.WebApp) {
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        const startParam = tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+        if (startParam) {
+          ref = String(startParam).trim().toUpperCase();
+        }
+      }
+
+      if (ref) {
+        incomingRefCode = ref;
+        const banner = document.getElementById("refBanner");
+        banner.textContent = `🎟️ Invited by referral code: ${ref} — Register to link your account.`;
+        banner.classList.add("show");
+        const refInput = document.getElementById("authRefCodeInput");
+        if (refInput) refInput.value = ref;
+      }
+    }
+
+    function switchPage(page) {
+      if (page === "profile" && !isLoggedIn) {
+        pendingPage = "profile";
+        showToast("Please Register or Login to open Profile");
+        openAuth("register");
+        return;
+      }
+      if (page === "admin" && !adminUnlocked) {
+        switchPage("games");
+        return;
+      }
+      if (page !== "aviator") {
+        avActive = false;
+      }
+      document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + page).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      const navEl = document.getElementById("nav-" + page);
+      if (navEl) navEl.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (page === "profile") renderProfileHub();
+      if (page === "admin") {
+        fetchRequestsFromSupabase();
+        fetchGamesFromSupabase();
+        renderAdminRequests();
+        renderAdminGames();
+      }
+    }
+
+    function lockAdmin() {
+      adminUnlocked = false;
+      sessionStorage.removeItem("hagere_admin_unlocked");
+      logoTapCount = 0;
+      switchPage("games");
+      showToast("Admin panel hidden & locked");
+    }
+
+    function renderGames() {
+      const container = document.getElementById("gamesContainer");
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const provider = document.getElementById("providerSelect").value;
+      if (currentTab === "history") {
+        if (!historyList.length) {
+          container.innerHTML = `<div class="section-title"><span>🕒 History</span></div><p class="empty-state">Tap any game to see it here.</p>`;
+          return;
+        }
+        container.innerHTML = `
+          <div class="section-title"><span>🕒 Recently Opened</span><span class="game-count">${historyList.length} games</span></div>
+          <div class="grid">${historyList.map(cardHTML).join("")}</div>
+        `;
+        return;
+      }
+      const activeSections = currentTab === "all" ? sections : sections.filter(s => s.id === currentTab);
+      let html = "";
+      activeSections.forEach(sec => {
+        const list = state.games.filter(g =>
+          g.cat === sec.id &&
+          (provider === "all" || g.provider === provider) &&
+          g.name.toLowerCase().includes(query)
+        );
+        if (list.length) {
+          html += `
+            <div class="section-title"><span>${sec.label}</span><span class="game-count">${list.length} games</span></div>
+            <div class="grid">${list.map(cardHTML).join("")}</div>
+          `;
+        }
+      });
+      if (!html) html = `<p class="empty-state">No games found.</p>`;
+      else if (currentTab === "all" && !query && provider === "all") {
+        html += `<button class="show-more-btn" onclick="showToast('All ${state.games.length} games loaded')">Show More →</button>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function cardHTML(g) {
+      const safeName = g.name.replace(/'/g, "\\'");
+      return `<div class="game-card" data-brand="${escapeAttr(g.provider || "HAGERE.BET")}" style="${bannerStyle(g.bg)}" onclick="openGame('${safeName}')">${g.name}</div>`;
+    }
+
+    function openGame(name) {
+      if (!isLoggedIn) {
+        showToast("Please Login or Register first to play " + name);
+        openAuth("login");
+        return;
+      }
+      const user = getCurrentUser();
+      const totalBalance = Number(user?.walletBalance || 0) + Number(user?.affCommission || 0);
+      if (totalBalance <= 0) {
+        showToast("Balance is ETB 0 — Please deposit first to play " + name);
+        openWalletModal("deposit");
+        return;
+      }
+      const found = state.games.find(g => g.name === name);
+      if (found) historyList = [found, ...historyList.filter(g => g.name !== name)].slice(0, 12);
+      if (String(name).toLowerCase() === "aviator") {
+        openAviatorGame();
+        return;
+      }
+      showToast("Opening " + name + "...");
+    }
+
+    function filterTab(el, cat) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+      currentTab = cat;
+      renderGames();
+    }
+
+    function getCommissionRate(activeCount) {
+      if (activeCount >= 50) return { tier: "VIP PLATINUM", rate: 0.35, label: "35%", next: "Max Tier", target: 50, id: "tier-vip" };
+      if (activeCount >= 20) return { tier: "GOLD", rate: 0.30, label: "30%", next: "Next: VIP (35%)", target: 50, id: "tier-gold" };
+      if (activeCount >= 5) return { tier: "SILVER", rate: 0.25, label: "25%", next: "Next: Gold (30%)", target: 20, id: "tier-silver" };
+      return { tier: "BRONZE", rate: 0.20, label: "20%", next: "Next: Silver (25%)", target: 5, id: "tier-bronze" };
+    }
+
+    function renderHeader() {
+      const headerActions = document.getElementById("headerActions");
+      const user = getCurrentUser();
+      const isDark = document.body.classList.contains("dark");
+      if (isLoggedIn && user) {
+        headerActions.innerHTML = `
+          <button class="icon-btn" id="themeToggle" title="Toggle Theme">🎨</button>
+          <span class="wallet-pill">ETB ${Number(user.walletBalance).toLocaleString()}</span>
+          <button class="btn-register-head" onclick="openWalletModal('deposit')">↓ DEP</button>
+          <button class="btn-login-head" onclick="logoutUser()">OUT</button>
+        `;
+      } else {
+        headerActions.innerHTML = `
+          <button class="icon-btn" id="themeToggle" title="Toggle Theme">🎨</button>
+          <button class="btn-login-head" onclick="openAuth('login')">LOGIN</button>
+          <button class="btn-register-head" onclick="openAuth('register')">REGISTER</button>
+        `;
+      }
+      document.body.classList.toggle("dark", isDark);
+      document.getElementById("themeToggle").onclick = () => document.body.classList.toggle("dark");
+    }
+
+    function renderProfileHub() {
+      const user = getCurrentUser();
+      if (!user) return;
+      document.getElementById("profilePhoneTitle").textContent = user.phone;
+      const refs = user.referrals || [];
+      const activeCount = refs.filter(r => r.status === "active").length;
+      const tierInfo = getCommissionRate(activeCount);
+      const pct = Math.min(100, Math.round((activeCount / tierInfo.target) * 100));
+      document.getElementById("refLinkInput").value = `https://t.me/${BOT_USERNAME}?start=${user.refCode}`;
+      document.getElementById("refCodeInput").value = user.refCode;
+      document.getElementById("affTierBadge").textContent = `${tierInfo.tier} • ${tierInfo.label}`;
+      document.getElementById("affProgressLabel").textContent = `${activeCount} / ${tierInfo.target} active referrals`;
+      document.getElementById("affNextTierLabel").textContent = tierInfo.next;
+      document.getElementById("affProgressFill").style.width = pct + "%";
+      document.getElementById("walletBalanceDisplay").textContent = "ETB " + Number(user.walletBalance).toLocaleString();
+      document.getElementById("affAvailable").textContent = "ETB " + Number(user.affCommission).toLocaleString();
+      document.getElementById("affInvitedCount").textContent = refs.length;
+      document.getElementById("affActiveCount").textContent = activeCount;
+      document.getElementById("profileBonusStatus").textContent = user.firstDepositBonusClaimed
+        ? "✅ ETB 1,000 First Deposit Bonus claimed!"
+        : "🎁 First deposit of ETB 1,000+ unlocks ETB 1,000 Bonus!";
+      ["tier-bronze", "tier-silver", "tier-gold", "tier-vip"].forEach(id => {
+        document.getElementById(id).classList.toggle("current", id === tierInfo.id);
+      });
+      renderAffReferrals();
+      renderAffPayouts();
+    }
+
+    function renderAffReferrals() {
+      const user = getCurrentUser();
+      const box = document.getElementById("affReferralsList");
+      if (!user) return;
+      const filter = document.getElementById("affRefFilter").value;
+      const refs = (user.referrals || []).filter(r => filter === "all" || r.status === filter);
+      if (!refs.length) { box.innerHTML = `<p class="empty-state">No invited players yet.</p>`; return; }
+      box.innerHTML = refs.map(r => `
+        <div class="aff-ref-item">
+          <div><strong>${r.user}</strong><div style="font-size:10px;color:var(--muted);">Joined: ${r.date}</div></div>
+          <div style="text-align:right;"><span class="aff-status ${r.status}">${r.status.toUpperCase()}</span><div style="font-size:11px;font-weight:700;margin-top:2px;">+ETB ${Number(r.earned).toLocaleString()}</div></div>
+        </div>
+      `).join("");
+    }
+
+    function renderAffPayouts() {
+      const user = getCurrentUser();
+      const box = document.getElementById("affPayoutsList");
+      if (!user) return;
+      const tx = user.transactions || [];
+      if (!tx.length) { box.innerHTML = `<p class="empty-state">No deposits, bonus, or withdrawals yet.</p>`; return; }
+      box.innerHTML = tx.map(p => {
+        const cls = String(p.status || "").toLowerCase();
+        return `
+          <div class="aff-ref-item">
+            <div><strong>${p.id} • ${p.type} (${p.method})</strong><div style="font-size:10px;color:var(--muted);">${p.datetime || p.date || ""} • ${p.phone}</div></div>
+            <div style="text-align:right;"><strong style="color:${p.type === 'WITHDRAW' ? 'var(--crimson)' : 'var(--green)'};">${p.type === 'WITHDRAW' ? '-' : '+'}ETB ${Number(p.amount).toLocaleString()}</strong><div><span class="aff-status ${cls}">${p.status}</span></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function switchAffTab(btn, panel) {
+      document.querySelectorAll("#view-profile .aff-subtab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("aff-panel-refs").style.display = panel === "refs" ? "block" : "none";
+      document.getElementById("aff-panel-tiers").style.display = panel === "tiers" ? "block" : "none";
+      document.getElementById("aff-panel-payouts").style.display = panel === "payouts" ? "block" : "none";
+    }
+
+    function copyText(inputId, msg) {
+      const val = document.getElementById(inputId).value;
+      if (navigator.clipboard) navigator.clipboard.writeText(val).catch(() => {});
+      showToast(msg);
+    }
+
+    function copyDepositAccount() {
+      const isCbeSelected = document.querySelectorAll(".method-btn")[1]?.classList.contains("selected");
+      const activeMethod = isCbeSelected ? "Commercial Bank of Ethiopia" : walletMethod;
+      const acc = DEPOSIT_ACCOUNTS[activeMethod] || DEPOSIT_ACCOUNTS["Telebirr"];
+      const textToCopy = String(acc.number || "");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textToCopy).catch(() => {});
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = textToCopy;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      showToast(`${activeMethod} account (${textToCopy}) copied!`);
+    }
+
+    function shareReferral(platform) {
+      const rawLink = document.getElementById("refLinkInput").value;
+      const link = encodeURIComponent(rawLink);
+      const text = encodeURIComponent("Join HAGERE.BET on Telegram — First ETB 1,000 deposit = ETB 1,000 bonus!");
+      if (platform === "telegram") {
+        const shareUrl = `https://t.me/share/url?url=${link}&text=${text}`;
+        if (window.Telegram && window.Telegram.WebApp) {
+          window.Telegram.WebApp.openTelegramLink(shareUrl);
+        } else {
+          window.open(shareUrl, "_blank");
+        }
+      } else if (platform === "whatsapp") {
+        window.open(`https://wa.me/?text=${text}%20${link}`, "_blank");
+      }
+    }
+
+    function openWalletModal(mode) {
+      if (!isLoggedIn) { showToast("Please Register or Login first"); openAuth("register"); return; }
+      document.getElementById("walletOverlay").classList.add("open");
+      switchWalletMode(mode);
+    }
+
+    function closeWalletModal() {
+      document.getElementById("walletOverlay").classList.remove("open");
+      pendingScreenshotData = "";
+      const inp = document.getElementById("depositScreenshotInput");
+      const prev = document.getElementById("depositScreenshotPreview");
+      if (inp) inp.value = "";
+      if (prev) { prev.src = ""; prev.classList.remove("show"); }
+    }
+
+    function updateDepositAccountBox() {
+      const acc = DEPOSIT_ACCOUNTS[walletMethod] || DEPOSIT_ACCOUNTS["Telebirr"];
+      const labelEl = document.getElementById("depositMethodLabel");
+      const numEl = document.getElementById("depositAccountNumber");
+      if (labelEl) labelEl.textContent = `${walletMethod} Deposit Account`;
+      if (numEl) numEl.textContent = `${acc.number} — ${acc.name}`;
+    }
+
+    function syncWalletMethodButtons() {
+      document.querySelectorAll(".method-btn").forEach(btn => {
+        const label = btn.textContent.trim();
+        btn.classList.toggle("selected", label === walletMethod);
+      });
+    }
+
+    function switchWalletMode(mode) {
+      walletMode = mode;
+      const isDep = mode === "deposit";
+      syncWalletMethodButtons();
+      const user = getCurrentUser();
+      document.getElementById("tabDeposit").classList.toggle("active", isDep);
+      document.getElementById("tabWithdraw").classList.toggle("active", !isDep);
+      document.getElementById("depositAccountBox").style.display = isDep ? "block" : "none";
+      document.getElementById("depositScreenshotBox").style.display = isDep ? "block" : "none";
+      document.getElementById("submitWalletBtn").textContent = isDep ? "SUBMIT DEPOSIT REQUEST" : "SUBMIT WITHDRAW REQUEST";
+      document.getElementById("submitWalletBtn").style.background = isDep ? "linear-gradient(135deg,#16a34a,var(--green))" : "linear-gradient(135deg,#dc2626,var(--crimson-dark))";
+      document.getElementById("walletLimitHint").textContent = "";
+      document.getElementById("walletAmountInput").removeAttribute("min"); if (isDep) document.getElementById("walletAmountInput").min = "200";
+      document.getElementById("walletAmountInput").value = "1000";
+      document.getElementById("depositBonusHint").style.display = (isDep && (state.promo?.enabled !== false) && user && !user.firstDepositBonusClaimed) ? "block" : "none";
+      updateDepositAccountBox();
+    }
+
+    function selectWalletMethod(btn, method) {
+      document.querySelectorAll(".method-btn").forEach(b => b.classList.remove("selected"));
+      if (btn) btn.classList.add("selected");
+      walletMethod = method;
+      updateDepositAccountBox();
+      syncWalletMethodButtons();
+    }
+
+    async function submitWalletAction(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+      const amount = parseFloat(document.getElementById("walletAmountInput").value) || 0;
+      const phone = document.getElementById("walletPhoneInput").value.trim();
+      if (!phone) return;
+      const nowStr = formatDateTime();
+
+      if (walletMode === "deposit") {
+        if (amount < 200) { showToast("Minimum deposit is ETB 200"); return; }
+        const reqId = "DP-" + Date.now();
+        const acc = DEPOSIT_ACCOUNTS[walletMethod] || DEPOSIT_ACCOUNTS["Telebirr"];
+        const reqItem = {
+          id: reqId, userPhone: user.phone, type: "DEPOSIT", method: walletMethod,
+          amount, accountPhone: phone, toAccount: acc.number, datetime: nowStr,
+          status: "PENDING", screenshot: pendingScreenshotData || ""
+        };
+        state.requests.unshift(reqItem);
+        const txItem = { id: reqId, type: "DEPOSIT", method: walletMethod, amount, phone, datetime: nowStr, date: nowStr, status: "PENDING" };
+        user.transactions.unshift(txItem);
+        const synced = await upsertRequestToSupabase(reqItem);
+        await recordTransactionToSupabase(user, txItem);
+        saveState(); closeWalletModal(); renderProfileHub();
+        if (adminUnlocked) renderAdminRequests();
+        document.getElementById("walletPhoneInput").value = "";
+        showToast(synced ? "Deposit request synced to Supabase!" : "Saved locally — check Supabase RLS");
+      } else {
+        const totalAvailable = Number(user.walletBalance || 0) + Number(user.affCommission || 0);
+        if (totalAvailable <= 0 || amount > totalAvailable) { showToast("ገንዘብ የላችሁም"); return; }
+        if (amount < 1000) { showToast("ከአንድ ሺህ ብር በታች መውጣት አይቻልም"); return; }
+        let remaining = Number(amount);
+        let deductedWallet = 0;
+        let deductedAff = 0;
+        user.walletBalance = Number(user.walletBalance || 0);
+        user.affCommission = Number(user.affCommission || 0);
+        if (user.walletBalance >= remaining) {
+          deductedWallet = remaining;
+          user.walletBalance -= remaining;
+          remaining = 0;
+        } else {
+          deductedWallet = user.walletBalance;
+          remaining -= user.walletBalance;
+          user.walletBalance = 0;
+          deductedAff = Math.min(user.affCommission, remaining);
+          user.affCommission -= deductedAff;
+          remaining -= deductedAff;
+        }
+        const reqId = "WD-" + Date.now();
+        const reqItem = {
+          id: reqId, userPhone: user.phone, type: "WITHDRAW", method: walletMethod,
+          amount, accountPhone: phone, toAccount: "", datetime: nowStr,
+          status: "PENDING", screenshot: "",
+          deductedWallet, deductedAff
+        };
+        state.requests.unshift(reqItem);
+        const txItem = {
+          id: reqId, type: "WITHDRAW", method: walletMethod, amount, phone,
+          datetime: nowStr, date: nowStr, status: "PENDING",
+          deductedWallet, deductedAff
+        };
+        user.transactions.unshift(txItem);
+        const synced = await upsertRequestToSupabase(reqItem);
+        await recordTransactionToSupabase(user, txItem);
+        await syncUserToSupabase(user);
+        saveState(); closeWalletModal(); renderHeader(); renderProfileHub(); if (typeof avUpdateBalanceUI === 'function') avUpdateBalanceUI();
+        if (adminUnlocked) renderAdminRequests();
+        document.getElementById("walletPhoneInput").value = "";
+        showToast(synced ? "Withdraw request synced to Supabase!" : "Saved locally — check Supabase RLS");
+      }
+    }
+
+    let pendingPromoImageData = "";
+
+    function switchAdminTab(tab) {
+      const isReq = tab === "requests";
+      const isUsers = tab === "users";
+      const isGames = tab === "games";
+      const isPromo = tab === "promo";
+      document.getElementById("admTabReq").classList.toggle("active", isReq);
+      document.getElementById("admTabUsers").classList.toggle("active", isUsers);
+      document.getElementById("admTabGames").classList.toggle("active", isGames);
+      document.getElementById("admTabPromo").classList.toggle("active", isPromo);
+      document.getElementById("admin-panel-requests").style.display = isReq ? "block" : "none";
+      document.getElementById("admin-panel-users").style.display = isUsers ? "block" : "none";
+      document.getElementById("admin-panel-games").style.display = isGames ? "block" : "none";
+      document.getElementById("admin-panel-promo").style.display = isPromo ? "block" : "none";
+      if (isReq) { fetchRequestsFromSupabase(); renderAdminRequests(); }
+      else if (isUsers) { syncUsersFromSupabase(); renderAdminUsers(); }
+      else if (isGames) { fetchGamesFromSupabase(); renderAdminGames(); }
+      else { loadPromoForm(); }
+    }
+
+    function loadPromoForm() {
+      const p = Object.assign({}, defaultPromo, state.promo || {});
+      document.getElementById("promoEnabledCheckbox").checked = Boolean(p.enabled);
+      document.getElementById("promoTitleInput").value = p.title || "";
+      document.getElementById("promoDescInput").value = p.description || "";
+      document.getElementById("promoBadgeInput").value = p.badge || "";
+      document.getElementById("promoThumbTextInput").value = (p.thumbText || "").replace(/\n/g, " ");
+      document.getElementById("promoImageUrlInput").value = (p.image && !p.image.startsWith("data:")) ? p.image : "";
+      pendingPromoImageData = (p.image && p.image.startsWith("data:")) ? p.image : "";
+      const prev = document.getElementById("promoImagePreview");
+      if (p.image) {
+        prev.src = p.image;
+        prev.classList.add("show");
+      } else {
+        prev.src = "";
+        prev.classList.remove("show");
+      }
+    }
+
+    function handlePromoImageChange(event) {
+      const file = event.target.files && event.target.files[0];
+      const prev = document.getElementById("promoImagePreview");
+      if (!file) {
+        pendingPromoImageData = "";
+        prev.src = "";
+        prev.classList.remove("show");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        pendingPromoImageData = String(ev.target.result || "");
+        document.getElementById("promoImageUrlInput").value = "";
+        prev.src = pendingPromoImageData;
+        prev.classList.add("show");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewPromoUrlChange() {
+      const url = document.getElementById("promoImageUrlInput").value.trim();
+      const prev = document.getElementById("promoImagePreview");
+      if (url) {
+        pendingPromoImageData = "";
+        prev.src = url;
+        prev.classList.add("show");
+      } else if (!pendingPromoImageData) {
+        prev.src = "";
+        prev.classList.remove("show");
+      }
+    }
+
+    async function savePromoSettingsFromAdmin() {
+      const urlVal = document.getElementById("promoImageUrlInput").value.trim();
+      const rawThumb = document.getElementById("promoThumbTextInput").value.trim();
+      const thumbFormatted = rawThumb ? rawThumb.split(/\s+/).join("\n") : defaultPromo.thumbText;
+      state.promo = {
+        enabled: document.getElementById("promoEnabledCheckbox").checked,
+        title: document.getElementById("promoTitleInput").value.trim() || defaultPromo.title,
+        description: document.getElementById("promoDescInput").value.trim() || defaultPromo.description,
+        badge: document.getElementById("promoBadgeInput").value.trim() || defaultPromo.badge,
+        thumbText: thumbFormatted,
+        image: pendingPromoImageData || urlVal || ""
+      };
+      saveState();
+      renderPromoUI();
+      await syncPromoToSupabase(state.promo);
+      showToast("Promo settings saved & synced!");
+    }
+
+    async function resetPromoSettings() {
+      state.promo = Object.assign({}, defaultPromo);
+      pendingPromoImageData = "";
+      document.getElementById("promoImageFileInput").value = "";
+      saveState();
+      loadPromoForm();
+      renderPromoUI();
+      await syncPromoToSupabase(state.promo);
+      showToast("Promo reset & synced");
+    }
+
+    function closeRulesSheet() {
+      document.getElementById("rulesOverlay").classList.remove("open");
+    }
+
+    function showPromoRules() {
+      const p = Object.assign({}, defaultPromo, state.promo || {});
+      const body = document.getElementById("rulesModalBody");
+      const extra = p.enabled ? `<div style="margin-top:8px;font-size:12px;color:var(--muted);">${escapeAttr(p.description || p.title)}</div>` : "";
+      if (body) {
+        body.innerHTML = `
+          <div>ከ<strong>100 ብር</strong> በላይ ለተበሉ ሰዎች ከ100 ብር <strong>10%</strong> ተመላሽ ይደረጋል።</div>
+          ${extra}
+        `;
+      }
+      document.getElementById("rulesOverlay").classList.add("open");
+    }
+
+    function renderPromoUI() {
+      const p = Object.assign({}, defaultPromo, state.promo || {});
+      const promoCard = document.getElementById("promoCard");
+      const countdownBlock = document.getElementById("countdownBonusBlock");
+      const bonusHint = document.getElementById("depositBonusHint");
+      const user = getCurrentUser();
+
+      if (promoCard) promoCard.style.display = p.enabled ? "flex" : "none";
+      if (countdownBlock) countdownBlock.style.display = p.enabled ? "block" : "none";
+
+      const titleEl = document.getElementById("promoTitleText");
+      const descEl = document.getElementById("promoDescText");
+      const badgeEl = document.getElementById("countdownBonusBadge");
+      const thumbEl = document.getElementById("promoThumb");
+
+      if (titleEl) titleEl.textContent = p.title;
+      if (descEl) descEl.textContent = p.description;
+      if (badgeEl) badgeEl.textContent = p.badge;
+      if (promoCard) {
+        if (p.image) {
+          promoCard.classList.add("has-banner");
+          promoCard.style.backgroundImage = `url('${escapeAttr(p.image)}')`;
+          promoCard.style.backgroundSize = "cover";
+          promoCard.style.backgroundPosition = "center";
+        } else {
+          promoCard.classList.remove("has-banner");
+          promoCard.style.backgroundImage = "";
+          promoCard.style.background = "linear-gradient(135deg, #9b1424 0%, #d92638 55%, #7f0f1c 100%)";
+        }
+      }
+
+      if (thumbEl) {
+        thumbEl.style.backgroundImage = "";
+        thumbEl.style.background = "linear-gradient(135deg, #14532d, #f59e0b)";
+        thumbEl.innerHTML = (p.thumbText || "1,000\nETB\nBONUS").replace(/\n/g, "<br>");
+      }
+
+      if (bonusHint) {
+        const showHint = p.enabled && (!user || !user.firstDepositBonusClaimed);
+        bonusHint.style.display = showHint ? "block" : "none";
+        bonusHint.textContent = "🎁 " + (p.title || "First deposit bonus available!");
+      }
+    }
+
+    async function syncUsersFromSupabase() {
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from(SUPABASE_CONFIG.usersTable)
+            .select("*");
+          if (!error && Array.isArray(data)) {
+            data.forEach(row => {
+              if (!row || !row.phone) return;
+              const existing = state.users[row.phone] || {
+                phone: row.phone, name: "", password: "", referrals: [], transactions: []
+              };
+              state.users[row.phone] = {
+                ...existing,
+                phone: row.phone,
+                name: row.full_name || row.name || existing.name || "",
+                refCode: row.ref_code || existing.refCode || "",
+                invitedBy: row.invited_by ?? existing.invitedBy ?? null,
+                walletBalance: Number(row.wallet_balance ?? existing.walletBalance ?? 0),
+                affCommission: Number(row.aff_commission ?? existing.affCommission ?? 0),
+                firstDepositBonusClaimed: Boolean(row.first_deposit_bonus_claimed ?? existing.firstDepositBonusClaimed)
+              };
+            });
+            saveState();
+          }
+        } catch (e) {}
+      }
+      renderAdminUsers();
+      showToast("Users synced");
+    }
+
+    function renderAdminUsers() {
+      const box = document.getElementById("adminUsersList");
+      const summary = document.getElementById("adminUsersSummary");
+      if (!box) return;
+      const q = (document.getElementById("adminUserSearch")?.value || "").trim().toLowerCase();
+
+      const merged = { ...(state.users || {}) };
+      (state.requests || []).forEach(r => {
+        if (r && r.userPhone && !merged[r.userPhone]) {
+          merged[r.userPhone] = {
+            phone: r.userPhone,
+            name: "",
+            refCode: "",
+            invitedBy: null,
+            walletBalance: 0,
+            affCommission: 0,
+            referrals: [],
+            transactions: []
+          };
+        }
+      });
+
+      const allUsers = Object.values(merged).filter(u => u && u.phone);
+      const users = allUsers.filter(u => {
+        if (!q) return true;
+        return (
+          String(u.name || "").toLowerCase().includes(q) ||
+          String(u.phone).toLowerCase().includes(q) ||
+          String(u.refCode || "").toLowerCase().includes(q) ||
+          String(u.invitedBy || "").toLowerCase().includes(q)
+        );
+      });
+      const totalBal = users.reduce((s, u) => s + Number(u.walletBalance || 0), 0);
+      const totalAff = users.reduce((s, u) => s + Number(u.affCommission || 0), 0);
+      if (summary) {
+        summary.textContent = `Total Users: ${users.length} • Wallets: ETB ${totalBal.toLocaleString()} • Commissions: ETB ${totalAff.toLocaleString()}`;
+      }
+      if (!users.length) {
+        box.innerHTML = `<p class="empty-state">No registered users found yet.</p>`;
+        return;
+      }
+      box.innerHTML = users.map((u, idx) => {
+        const displayName = u.name && String(u.name).trim() ? u.name : "No name entered";
+        const refCount = (u.referrals || []).length;
+        const txCount = (u.transactions || []).length;
+        return `
+          <div class="admin-req-card">
+            <div class="admin-req-top">
+              <strong>${idx + 1}. ${escapeAttr(displayName)}</strong>
+              <span class="aff-status active">${escapeAttr(u.phone)}</span>
+            </div>
+            <div>Wallet: <strong>ETB ${Number(u.walletBalance || 0).toLocaleString()}</strong> • Commission: <strong>ETB ${Number(u.affCommission || 0).toLocaleString()}</strong></div>
+            <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">Code: <strong>${escapeAttr(u.refCode || "NO-CODE")}</strong> • Invited by: <strong>${escapeAttr(u.invitedBy || "Direct")}</strong> • Referrals: ${refCount} • Tx: ${txCount}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAdminRequests() {
+      const box = document.getElementById("adminRequestsList");
+      const typeFilter = document.getElementById("adminReqType").value;
+      const statusFilter = document.getElementById("adminReqStatus").value;
+      let list = state.requests.filter(r => typeFilter === "ALL" || r.type === typeFilter);
+      if (statusFilter === "PENDING") list = [...list.filter(r => r.status === "PENDING"), ...list.filter(r => r.status !== "PENDING")];
+      else list = list.filter(r => r.status === statusFilter);
+      if (!list.length) { box.innerHTML = `<p class="empty-state">No deposit/withdraw requests found.</p>`; return; }
+      box.innerHTML = list.map(r => {
+        const cls = String(r.status || "").toLowerCase();
+        const buttons = r.status === "PENDING"
+          ? `<div class="admin-actions"><button class="approve-btn" onclick="decideRequest('${r.id}', 'APPROVED')">✅ Approve</button><button class="reject-btn" onclick="decideRequest('${r.id}', 'REJECTED')">❌ Reject</button></div>`
+          : "";
+        const shotBtn = r.screenshot
+          ? `<button type="button" class="admin-thumb-btn" onclick="openImageLightbox(decodeURIComponent('${encodeURIComponent(r.screenshot)}'))">
+               <img src="${escapeAttr(r.screenshot)}" alt="Proof" />
+               <span>Tap to open screenshot</span>
+             </button>`
+          : "";
+        return `
+          <div class="admin-req-card">
+            <div class="admin-req-top"><strong>${r.id} • ${r.type} (${r.method})</strong><span class="aff-status ${cls}">${r.status}</span></div>
+            <div>User: <strong>${r.userPhone}</strong> • From/Account: <strong>${r.accountPhone}</strong></div>
+            <div>Amount: <strong>ETB ${Number(r.amount).toLocaleString()}</strong></div>
+            <div style="font-size:10px;color:#9ca3af;margin-top:2px;">🕒 ${r.datetime}</div>
+            ${shotBtn}
+            ${buttons}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function decideRequest(reqId, decision) {
+      const req = state.requests.find(r => r.id === reqId);
+      if (!req || req.status !== "PENDING") return;
+      const user = state.users[req.userPhone];
+      req.status = decision;
+      if (user) {
+        const tx = (user.transactions || []).find(t => t.id === reqId);
+        if (tx) tx.status = decision;
+        if (decision === "APPROVED") {
+          if (req.type === "DEPOSIT") {
+            user.walletBalance = Number(user.walletBalance) + Number(req.amount);
+            if ((state.promo?.enabled !== false) && !user.firstDepositBonusClaimed && Number(req.amount) >= 1000) {
+              user.firstDepositBonusClaimed = true;
+              user.walletBalance = Number(user.walletBalance) + 1000;
+              const nowStr = formatDateTime();
+              user.transactions.unshift({ id: "BN-" + Date.now(), type: "BONUS", method: "First Deposit Bonus", amount: 1000, phone: user.phone, datetime: nowStr, date: nowStr, status: "CREDITED" });
+            }
+            if (user.invitedBy) {
+              const referrer = Object.values(state.users).find(u => u.refCode === user.invitedBy);
+              if (referrer) {
+                const refEntry = (referrer.referrals || []).find(r => r.phone === user.phone);
+                const activeCount = (referrer.referrals || []).filter(r => r.status === "active").length;
+                const rate = getCommissionRate(activeCount).rate;
+                const commission = Math.round(Number(req.amount) * rate);
+                if (refEntry) { refEntry.status = "active"; refEntry.earned = Number(refEntry.earned) + commission; }
+                referrer.affCommission = Number(referrer.affCommission) + commission;
+                await syncUserToSupabase(referrer);
+              }
+            }
+          } else if (req.type === "WITHDRAW") {
+            // Already deducted when withdrawal was requested; keep deducted on APPROVED.
+          }
+          await syncUserToSupabase(user);
+        } else if (decision === "REJECTED" && req.type === "WITHDRAW") {
+          const txRef = (user.transactions || []).find(t => t.id === reqId);
+          const dWallet = Number(req.deductedWallet ?? txRef?.deductedWallet ?? req.amount ?? 0);
+          const dAff = Number(req.deductedAff ?? txRef?.deductedAff ?? 0);
+          user.walletBalance = Number(user.walletBalance || 0) + dWallet;
+          user.affCommission = Number(user.affCommission || 0) + dAff;
+          await syncUserToSupabase(user);
+        }
+      }
+      await upsertRequestToSupabase(req);
+      saveState(); renderHeader(); if (isLoggedIn) { renderProfileHub(); if (typeof avUpdateBalanceUI === 'function') avUpdateBalanceUI(); } renderAdminRequests();
+      showToast(`${reqId} ${decision} & synced`);
+    }
+
+    function renderAdminGames() {
+      const box = document.getElementById("adminGamesList");
+      const q = (document.getElementById("adminGameSearch").value || "").toLowerCase();
+      const list = state.games.filter(g => g.name.toLowerCase().includes(q) || g.provider.toLowerCase().includes(q));
+      box.innerHTML = list.map(g => `
+        <div class="admin-game-row" data-gid="${g.id}">
+          <div class="admin-game-preview" style="${bannerStyle(g.bg)}">${g.name} (${g.provider})</div>
+          <input type="text" class="text-input adm-g-name" value="${escapeAttr(g.name)}" placeholder="Game Name" />
+          <div class="two-col">
+            <select class="adm-g-cat">
+              <option value="top" ${g.cat === "top" ? "selected" : ""}>Top Ethiopia</option>
+              <option value="hot" ${g.cat === "hot" ? "selected" : ""}>Hot Games</option>
+              <option value="recommendations" ${g.cat === "recommendations" ? "selected" : ""}>Recommendations</option>
+              <option value="rising" ${g.cat === "rising" ? "selected" : ""}>Rising Stars</option>
+            </select>
+            <input type="text" class="text-input adm-g-prov" value="${escapeAttr(g.provider)}" placeholder="Provider" />
+          </div>
+          <input type="text" class="text-input adm-g-bg" value="${escapeAttr(g.bg)}" placeholder="Banner Image URL or CSS gradient" />
+          <div class="admin-actions">
+            <button type="button" class="approve-btn" onclick="saveGameEdit('${g.id}')">Save & Sync</button>
+            <button type="button" class="reject-btn" onclick="deleteGame('${g.id}')">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function saveGameEdit(id) {
+      const row = document.querySelector(`.admin-game-row[data-gid="${id}"]`);
+      const game = state.games.find(g => g.id === id);
+      if (!row || !game) return;
+      game.name = row.querySelector(".adm-g-name").value.trim() || game.name;
+      game.cat = row.querySelector(".adm-g-cat").value;
+      game.provider = row.querySelector(".adm-g-prov").value.trim() || game.provider;
+      game.bg = row.querySelector(".adm-g-bg").value.trim() || game.bg;
+      await upsertGameToSupabase(game);
+      saveState(); renderGames(); renderAdminGames(); showToast("Game updated & synced!");
+    }
+
+    async function deleteGame(id) {
+      state.games = state.games.filter(g => g.id !== id);
+      await deleteGameFromSupabase(id);
+      saveState(); renderGames(); renderAdminGames(); showToast("Game deleted & synced");
+    }
+
+    async function addNewGameFromAdmin() {
+      const name = document.getElementById("newGameName").value.trim();
+      if (!name) { showToast("Enter game name"); return; }
+      const cat = document.getElementById("newGameCat").value;
+      const provider = document.getElementById("newGameProvider").value;
+      const bg = document.getElementById("newGameBanner").value.trim() || "linear-gradient(135deg,#b81427,#f7c600)";
+      const newGame = { id: "g_" + Date.now(), name, cat, provider, bg };
+      state.games.unshift(newGame);
+      await upsertGameToSupabase(newGame);
+      saveState();
+      document.getElementById("newGameName").value = "";
+      document.getElementById("newGameBanner").value = "";
+      renderGames(); renderAdminGames(); showToast("New game added & synced!");
+    }
+
+    function openAuth(mode) { document.getElementById("authOverlay").classList.add("open"); switchAuthTab(mode); }
+    function closeAuth() { document.getElementById("authOverlay").classList.remove("open"); }
+    function closeOnOverlay(e, id) { if (e.target.id === id) document.getElementById(id).classList.remove("open"); }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      const isLogin = mode === "login";
+      document.getElementById("tabLogin").classList.toggle("active", isLogin);
+      document.getElementById("tabRegister").classList.toggle("active", !isLogin);
+      document.getElementById("forgotLink").style.display = isLogin ? "inline" : "none";
+      const regNameSec = document.getElementById("registerNameSection");
+      if (regNameSec) regNameSec.style.display = isLogin ? "none" : "block";
+      document.getElementById("affiliateSection").style.display = isLogin ? "none" : "block";
+      document.getElementById("passwordInput").placeholder = isLogin ? "Enter your original password" : "Create password (min 4 chars)";
+      document.getElementById("submitAuthBtn").textContent = isLogin ? "SIGN IN" : "REGISTER";
+    }
+
+    function togglePassword() {
+      const input = document.getElementById("passwordInput");
+      input.type = input.type === "password" ? "text" : "password";
+    }
+
+    function toggleAffiliate() { document.getElementById("affiliateBox").classList.toggle("show"); }
+
+    function maskPhone(phone) {
+      const clean = phone.replace(/\D/g, "");
+      if (clean.length < 6) return "+251 " + clean;
+      return `251${clean.slice(0, 1)}****${clean.slice(-2)}`;
+    }
+
+    async function fetchRemoteUserByPhone(phoneKey) {
+      if (!supabaseClient) return null;
+      try {
+        const { data, error } = await supabaseClient
+          .from(SUPABASE_CONFIG.usersTable)
+          .select("*")
+          .eq("phone", phoneKey)
+          .maybeSingle();
+        if (error || !data) return null;
+        const local = state.users[phoneKey] || {};
+        const merged = {
+          phone: data.phone,
+          name: data.full_name || data.name || local.name || "",
+          password: data.password || local.password || "",
+          refCode: data.ref_code || local.refCode || ("HAGERE" + phoneKey.replace(/\D/g, "").slice(-4)),
+          invitedBy: data.invited_by ?? local.invitedBy ?? null,
+          walletBalance: Number(data.wallet_balance ?? local.walletBalance ?? 0),
+          affCommission: Number(data.aff_commission ?? local.affCommission ?? 0),
+          firstDepositBonusClaimed: Boolean(data.first_deposit_bonus_claimed ?? local.firstDepositBonusClaimed),
+          referrals: Array.isArray(local.referrals) ? local.referrals : [],
+          transactions: Array.isArray(local.transactions) ? local.transactions : []
+        };
+        state.users[phoneKey] = merged;
+        saveState();
+        return merged;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function submitAuth(e) {
+      e.preventDefault();
+      const rawPhone = document.getElementById("phoneInput").value.trim().replace(/\D/g, "");
+      const password = document.getElementById("passwordInput").value;
+      if (!rawPhone || !password) return;
+      const phoneKey = "+251" + rawPhone;
+      const enteredRef = (document.getElementById("authRefCodeInput").value || incomingRefCode || "").trim().toUpperCase();
+
+      if (authMode === "login") {
+        let existingUser = await fetchRemoteUserByPhone(phoneKey);
+        if (!existingUser) existingUser = state.users[phoneKey];
+        if (!existingUser) { showToast("Account not found. Please register first."); return; }
+        if (existingUser.password && existingUser.password !== password) {
+          showToast("Wrong password! Enter your original password.");
+          return;
+        }
+        if (!existingUser.password) {
+          existingUser.password = password;
+          await syncUserToSupabase(existingUser);
+        }
+        state.currentUserPhone = phoneKey; isLoggedIn = true; saveState(); renderHeader(); closeAuth();
+        document.getElementById("passwordInput").value = "";
+        showToast("Signed in: " + phoneKey);
+        if (pendingPage === "profile") { pendingPage = null; switchPage("profile"); }
+        return;
+      }
+
+      const remoteDup = await fetchRemoteUserByPhone(phoneKey);
+      if (remoteDup || state.users[phoneKey]) {
+        showToast("Phone already registered. Please Login with original password.");
+        switchAuthTab("login");
+        return;
+      }
+
+      const myRefCode = "HAGERE" + rawPhone.slice(-4).padStart(4, "0") + Math.floor(10 + Math.random() * 89);
+      const fullName = (document.getElementById("registerNameInput")?.value || "").trim();
+      const newUser = { phone: phoneKey, name: fullName, password, refCode: myRefCode, invitedBy: enteredRef || null, walletBalance: 0, affCommission: 0, firstDepositBonusClaimed: false, referrals: [], transactions: [] };
+      state.users[phoneKey] = newUser;
+
+      if (enteredRef) {
+        const inviter = Object.values(state.users).find(u => u.refCode === enteredRef && u.phone !== phoneKey);
+        if (inviter && !inviter.referrals.some(r => r.phone === phoneKey)) {
+          inviter.referrals.unshift({ phone: phoneKey, user: maskPhone(rawPhone), date: new Date().toLocaleDateString(), status: "pending", earned: 0 });
+          await syncUserToSupabase(inviter);
+        }
+      }
+
+      await syncUserToSupabase(newUser);
+      state.currentUserPhone = phoneKey; isLoggedIn = true; saveState(); renderHeader(); closeAuth();
+      document.getElementById("passwordInput").value = "";
+      showToast("Registered & saved to Supabase: " + phoneKey);
+      if (pendingPage === "profile" || authMode === "register") { pendingPage = null; switchPage("profile"); }
+    }
+
+    function logoutUser() {
+      closeAuth(); closeWalletModal(); closeAdminPinModal(); closeImageLightbox(); adminUnlocked = false;
+      state.currentUserPhone = null; isLoggedIn = false; pendingPage = null; historyList = [];
+      saveState(); renderHeader(); switchPage("games"); showToast("Logged out successfully");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.style.display = "block";
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+    }
+
+    /* =========================================================
+       EMBEDDED AVIATOR ENGINE (SYNCED WITH HAGERE.BET WALLET)
+    ========================================================= */
+    const AV_WAIT_DURATION_MS = 5000;
+    const AV_CRASH_PAUSE_MS = 3200;
+    const AV_GROWTH_RATE = 0.088;
+    const AV_RETURN_HOME_MULT = 1.19;
+
+    let avActive = false;
+    let avLoopRunning = false;
+    const avPanels = [
+      { id: 0, mode: "bet", state: "idle", amount: 100.00, betPlacedForRound: -1, cashedOut: false, cashOutMult: null },
+      { id: 1, mode: "bet", state: "idle", amount: 200.00, betPlacedForRound: -1, cashedOut: false, cashOutMult: null }
+    ];
+    let avHistoryMultipliers = [8.64, 1.46, 2.99, 1.38, 1.48, 2.11, 4.16, 13.68];
+    let avSimulatedBets = [];
+    let avLastRecordedRoundId = -1;
+    let avActiveFeedTab = "all";
+    let avCurrentRoundInfo = null;
+    let avLastPhase = "";
+    let avLastFeedUpdate = 0;
+    let avLastPlayerRandomize = 0;
+
+    function openAviatorGame() {
+      switchPage("aviator");
+      avActive = true;
+      avResizeCanvas();
+      avRenderHistory();
+      avUpdateBalanceUI();
+      avRandomizeLiveCount();
+      if (!avLoopRunning) {
+        avLoopRunning = true;
+        requestAnimationFrame(avGameLoop);
+      }
+    }
+
+    function closeAviatorGame() {
+      avActive = false;
+      renderHeader();
+      switchPage("games");
+    }
+
+    function avFormatETB(num) {
+      return Number(num || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function avGetBalance() {
+      const user = getCurrentUser();
+      return user ? Number(user.walletBalance || 0) : 0;
+    }
+
+    function avSetBalance(newBal) {
+      const user = getCurrentUser();
+      if (!user) return;
+      user.walletBalance = Math.max(0, Math.round(Number(newBal) * 100) / 100);
+      saveState();
+      renderHeader();
+      avUpdateBalanceUI();
+      syncUserToSupabase(user);
+    }
+
+    function avUpdateBalanceUI() {
+      const el = document.getElementById("av-user-balance");
+      if (el) el.textContent = avFormatETB(avGetBalance());
+    }
+
+    function avMulberry32(seed) {
+      let t = seed + 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+
+    function avGetCrashPointForRound(roundId) {
+      const r = avMulberry32(roundId * 2654435761);
+      if (r < 0.04) return 1.00;
+      const raw = 0.96 / (1 - r);
+      return Math.min(Math.max(1.01, Math.floor(raw * 100) / 100), 100.00);
+    }
+
+    function avGetFlightDurationMs(crashPoint) {
+      if (crashPoint <= 1.00) return 150;
+      return (Math.log(crashPoint) / AV_GROWTH_RATE) * 1000;
+    }
+
+    function avGetRoundInfoFromUTC(nowMs) {
+      const epochStart = 1735689600000;
+      const elapsedTotal = Math.max(0, nowMs - epochStart);
+      const SLOT_MS = 22000;
+      const roundId = Math.floor(elapsedTotal / SLOT_MS);
+      const timeInSlot = elapsedTotal % SLOT_MS;
+      const crashPoint = avGetCrashPointForRound(roundId);
+      const rawFlightMs = avGetFlightDurationMs(crashPoint);
+      const maxFlightMs = SLOT_MS - AV_WAIT_DURATION_MS - AV_CRASH_PAUSE_MS;
+      const flightMs = Math.min(rawFlightMs, maxFlightMs);
+      const effectiveCrashPoint = Math.floor(Math.exp(AV_GROWTH_RATE * (flightMs / 1000)) * 100) / 100;
+
+      if (timeInSlot < AV_WAIT_DURATION_MS) {
+        return { roundId, phase: "waiting", waitRemainingMs: AV_WAIT_DURATION_MS - timeInSlot, multiplier: 1.00, crashPoint: effectiveCrashPoint };
+      } else if (timeInSlot < AV_WAIT_DURATION_MS + flightMs) {
+        const flyTimeSec = (timeInSlot - AV_WAIT_DURATION_MS) / 1000;
+        const mult = Math.exp(AV_GROWTH_RATE * flyTimeSec);
+        return { roundId, phase: "flying", waitRemainingMs: 0, multiplier: Math.min(mult, effectiveCrashPoint), crashPoint: effectiveCrashPoint, flyTimeSec };
+      } else {
+        const crashElapsedMs = timeInSlot - (AV_WAIT_DURATION_MS + flightMs);
+        return { roundId, phase: "crashed", waitRemainingMs: 0, multiplier: effectiveCrashPoint, crashPoint: effectiveCrashPoint, crashElapsedMs };
+      }
+    }
+
+    function avResizeCanvas() {
+      const canvas = document.getElementById("av-game-canvas");
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", () => { if (avActive) avResizeCanvas(); });
+
+    function avDrawRedPlane(ctx, x, y, angleRad, scale = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angleRad);
+      ctx.scale(scale, scale);
+      ctx.shadowColor = "rgba(229, 5, 57, 0.8)";
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = "#e50539";
+      ctx.beginPath();
+      ctx.moveTo(-26, 3);
+      ctx.quadraticCurveTo(-10, -10, 14, -5);
+      ctx.lineTo(26, 0);
+      ctx.lineTo(14, 6);
+      ctx.lineTo(-18, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#ff1e56";
+      ctx.beginPath();
+      ctx.moveTo(-6, -5);
+      ctx.quadraticCurveTo(2, -14, 10, -5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#ff2d55";
+      ctx.beginPath();
+      ctx.moveTo(-8, -4);
+      ctx.lineTo(6, -17);
+      ctx.lineTo(13, -14);
+      ctx.lineTo(4, -3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-20, 2);
+      ctx.lineTo(-30, -10);
+      ctx.lineTo(-24, -11);
+      ctx.lineTo(-12, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#1a0308";
+      ctx.beginPath();
+      ctx.ellipse(2, -2, 5, 2.5, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+      ctx.lineWidth = 2;
+      const propH = 8 + Math.sin(Date.now() * 0.09) * 6;
+      ctx.beginPath();
+      ctx.moveTo(27, -propH);
+      ctx.lineTo(27, propH);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function avDrawFlightScene(info) {
+      const canvas = document.getElementById("av-game-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) return;
+      ctx.clearRect(0, 0, w, h);
+
+      const home = { x: 44, y: h - 26, angle: -0.12 };
+      if (info.phase === "waiting") {
+        avDrawRedPlane(ctx, home.x, home.y, home.angle, 0.95);
+        return;
+      }
+      if (info.phase === "flying") {
+        const progress = Math.min(1, info.flyTimeSec / 6.5);
+        const startX = 14, startY = h - 16;
+        const targetX = startX + (w * 0.78) * (1 - Math.exp(-progress * 2.0));
+        const floatY = Math.sin(Date.now() * 0.004) * 5;
+        const targetY = startY - (h * 0.64) * (1 - Math.exp(-progress * 1.8)) + floatY;
+        const cpX = targetX * 0.55, cpY = startY;
+        const grad = ctx.createLinearGradient(0, targetY, 0, startY);
+        grad.addColorStop(0, "rgba(229, 5, 57, 0.45)");
+        grad.addColorStop(1, "rgba(229, 5, 57, 0.04)");
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.quadraticCurveTo(cpX, cpY, targetX, targetY);
+        ctx.lineTo(targetX, startY);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.quadraticCurveTo(cpX, cpY, targetX, targetY);
+        ctx.strokeStyle = "#e50539";
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = "round";
+        ctx.stroke();
+        avDrawRedPlane(ctx, targetX, targetY, -0.25, 1);
+      }
+      if (info.phase === "crashed") {
+        const t = info.crashElapsedMs / 1000;
+        const returnedHome = info.crashPoint < AV_RETURN_HOME_MULT;
+        if (returnedHome) {
+          const p = Math.min(1, t / 0.8);
+          const peakX = w * 0.35, peakY = h * 0.45, inv = 1 - p;
+          const bx = inv * inv * home.x + 2 * inv * p * peakX + p * p * home.x;
+          const by = inv * inv * home.y + 2 * inv * p * peakY + p * p * home.y;
+          ctx.beginPath();
+          ctx.moveTo(home.x, home.y);
+          ctx.quadraticCurveTo(peakX, peakY, home.x, home.y);
+          ctx.strokeStyle = "rgba(229, 5, 57, 0.5)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          avDrawRedPlane(ctx, bx, by, p < 0.5 ? -0.5 : 0.3, 0.95 - p * 0.15);
+        } else {
+          const flyAwayX = w * 0.72 + t * 520;
+          const flyAwayY = h * 0.34 - t * 260;
+          if (flyAwayX < w + 90 && flyAwayY > -90) avDrawRedPlane(ctx, flyAwayX, flyAwayY, -0.5, 1);
+        }
+      }
+    }
+
+    function avRenderHistory() {
+      const container = document.getElementById("av-history-bar");
+      if (!container) return;
+      container.innerHTML = avHistoryMultipliers.slice(0, 14).map(m => {
+        let cls = "av-hist-blue";
+        if (m >= 10) cls = "av-hist-pink";
+        else if (m >= 2) cls = "av-hist-purple";
+        return `<span class="av-hist-pill ${cls}">${m.toFixed(2)}x</span>`;
+      }).join("");
+    }
+
+    function avShowCashOutToast(multiplier, winAmount) {
+      const container = document.getElementById("av-toast-container");
+      if (!container) return;
+      while (container.children.length >= 2) container.removeChild(container.firstChild);
+      const toast = document.createElement("div");
+      toast.className = "av-toast";
+      toast.innerHTML = `
+        <div style="display:flex;flex-direction:column;line-height:1.15;">
+          <span style="font-size:11px;color:#c7d6c7;">You have cashed out!</span>
+          <span style="font-size:14px;font-weight:900;color:#fff;">${multiplier.toFixed(2)}x</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div class="av-toast-win">
+            <div style="font-size:9px;color:#eaffdc;">★ Win ETB ★</div>
+            <div>${avFormatETB(winAmount)}</div>
+          </div>
+          <button type="button" style="background:none;border:none;color:#8a9e8a;font-size:12px;cursor:pointer;" onclick="this.parentElement.parentElement.remove()">✕</button>
+        </div>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => { if (toast.parentElement) toast.remove(); }, 4000);
+    }
+
+    function avSetPanelMode(idx, mode) {
+      avPanels[idx].mode = mode;
+      document.getElementById(`av-p${idx}-mode-bet`).classList.toggle("active", mode === "bet");
+      document.getElementById(`av-p${idx}-mode-auto`).classList.toggle("active", mode === "auto");
+      document.getElementById(`av-p${idx}-auto-row`).classList.toggle("av-hidden", mode !== "auto");
+    }
+
+    function avAdjustBet(idx, delta) {
+      if (avPanels[idx].state !== "idle") return;
+      const input = document.getElementById(`av-p${idx}-amount`);
+      let val = Math.max(10, (parseFloat(input.value) || 0) + delta);
+      input.value = val.toFixed(2);
+      avPanels[idx].amount = val;
+      if (avCurrentRoundInfo) avUpdatePanelButtonUI(idx, avCurrentRoundInfo);
+    }
+
+    function avSetBetAmount(idx, amount) {
+      if (avPanels[idx].state !== "idle") return;
+      document.getElementById(`av-p${idx}-amount`).value = amount.toFixed(2);
+      avPanels[idx].amount = amount;
+      if (avCurrentRoundInfo) avUpdatePanelButtonUI(idx, avCurrentRoundInfo);
+    }
+
+    function avFormatBetInput(idx) {
+      const input = document.getElementById(`av-p${idx}-amount`);
+      const val = Math.max(10, parseFloat(input.value) || 100);
+      input.value = val.toFixed(2);
+      avPanels[idx].amount = val;
+      if (avCurrentRoundInfo) avUpdatePanelButtonUI(idx, avCurrentRoundInfo);
+    }
+
+    function avHandlePanelAction(idx) {
+      const p = avPanels[idx];
+      const info = avCurrentRoundInfo;
+      if (!info) return;
+      const curBal = avGetBalance();
+
+      if (p.state === "idle") {
+        if (curBal < p.amount) {
+          showToast("Insufficient balance — Please deposit first");
+          openWalletModal("deposit");
+          return;
+        }
+        avSetBalance(curBal - p.amount);
+        if (info.phase === "waiting") {
+          p.state = "active";
+          p.betPlacedForRound = info.roundId;
+          p.cashedOut = false;
+          p.cashOutMult = null;
+        } else {
+          p.state = "queued";
+          p.betPlacedForRound = info.roundId + 1;
+          p.cashedOut = false;
+          p.cashOutMult = null;
+        }
+      } else if (p.state === "queued" || (p.state === "active" && info.phase === "waiting")) {
+        avSetBalance(curBal + p.amount);
+        p.state = "idle";
+        p.betPlacedForRound = -1;
+        p.cashOutMult = null;
+      } else if (p.state === "active" && info.phase === "flying") {
+        avCashOutPanel(idx, info.multiplier);
+      }
+      avUpdatePanelButtonUI(idx, info);
+      avRenderBetsFeed(info);
+    }
+
+    function avCashOutPanel(idx, mult) {
+      const p = avPanels[idx];
+      if (p.state !== "active" || p.cashedOut) return;
+      p.cashedOut = true;
+      p.cashOutMult = mult;
+      p.state = "idle";
+      const win = Math.round(p.amount * mult * 100) / 100;
+      avSetBalance(avGetBalance() + win);
+      avShowCashOutToast(mult, win);
+      if (avCurrentRoundInfo) avRenderBetsFeed(avCurrentRoundInfo);
+    }
+
+    function avUpdatePanelButtonUI(idx, info) {
+      const p = avPanels[idx];
+      const btn = document.getElementById(`av-p${idx}-action-btn`);
+      const title = document.getElementById(`av-p${idx}-btn-title`);
+      const sub = document.getElementById(`av-p${idx}-btn-sub`);
+      if (!btn || !title || !sub) return;
+      btn.classList.remove("btn-bet", "btn-cancel", "btn-cashout");
+
+      if (p.state === "active" && info.phase === "flying") {
+        btn.classList.add("btn-cashout");
+        title.textContent = "Cash Out";
+        sub.textContent = `${avFormatETB(p.amount * info.multiplier)} ETB`;
+      } else if (p.state === "queued" || (p.state === "active" && info.phase === "waiting")) {
+        btn.classList.add("btn-cancel");
+        title.textContent = "Cancel";
+        sub.textContent = "Waiting for next round";
+      } else {
+        btn.classList.add("btn-bet");
+        title.textContent = "Bet";
+        sub.textContent = `${avFormatETB(p.amount)} ETB`;
+      }
+    }
+
+    function avRandomAvatarColor() {
+      return ["#10b981", "#f59e0b", "#0ea5e9", "#8b5cf6", "#f43f5e"][Math.floor(Math.random() * 5)];
+    }
+
+    function avGenerateSimulatedBets() {
+      avSimulatedBets = [];
+      const letters = "abcdefghijklmnopqrstuvwxyz";
+      const count = 8 + Math.floor(Math.random() * 7);
+      for (let i = 0; i < count; i++) {
+        avSimulatedBets.push({
+          name: `${letters[Math.floor(Math.random() * letters.length)]}***${Math.floor(Math.random() * 10)}`,
+          bet: [50, 100, 200, 500, 1000, 2000][Math.floor(Math.random() * 6)],
+          targetX: Number((1.1 + Math.random() * 4.5).toFixed(2)),
+          color: avRandomAvatarColor()
+        });
+      }
+    }
+
+    function avGetUserDisplayName(user) {
+      if (user && user.name && String(user.name).trim()) {
+        return String(user.name).trim().split(/\s+/)[0];
+      }
+      const digits = String(user?.phone || "").replace(/\D/g, "");
+      if (digits.length >= 4) return `u***${digits.slice(-2)}`;
+      return "Player";
+    }
+
+    function avGetRealUserRows(info) {
+      const rows = [];
+      const currentUser = getCurrentUser();
+      const currentPhone = currentUser?.phone || "";
+
+      avPanels.forEach((p, idx) => {
+        const placedForCurrent = p.betPlacedForRound === info?.roundId;
+        const isQueuedNext = p.state === "queued";
+        const isActiveNow = p.state === "active" && placedForCurrent;
+        const isCashedNow = p.cashedOut && placedForCurrent;
+
+        if (!isQueuedNext && !isActiveNow && !isCashedNow) return;
+
+        const hasCashed = Boolean(p.cashedOut);
+        const cashMult = Number(p.cashOutMult || (info && info.multiplier) || 1);
+        const winAmt = hasCashed ? Math.round(p.amount * cashMult * 100) / 100 : 0;
+
+        rows.push({
+          id: `you-p${idx}`,
+          isYou: true,
+          name: `YOU (P${idx + 1})`,
+          bet: Number(p.amount || 0),
+          targetX: cashMult,
+          hasCashed,
+          isQueued: isQueuedNext,
+          winAmt,
+          color: "#e50539"
+        });
+      });
+
+      const allUsers = Object.values(state.users || {});
+      const roundId = Number(info?.roundId || 0);
+
+      allUsers.forEach((u, uIdx) => {
+        if (!u || !u.phone || u.phone === currentPhone) return;
+        const seed = roundId * 97 + (uIdx + 1) * 31;
+        const r1 = avMulberry32(seed);
+        const r2 = avMulberry32(seed + 13);
+        const r3 = avMulberry32(seed + 29);
+
+        if (r1 < 0.35) return;
+
+        const betChoices = [50, 100, 200, 300, 500, 1000];
+        const bet = betChoices[Math.floor(r2 * betChoices.length)];
+        const targetX = Number((1.15 + r3 * 4.2).toFixed(2));
+        const hasCashed = Boolean(info && info.phase !== "waiting" && info.multiplier >= targetX);
+
+        rows.push({
+          id: `user-${u.phone}`,
+          isYou: false,
+          isRealUser: true,
+          name: avGetUserDisplayName(u),
+          bet,
+          targetX,
+          hasCashed,
+          isQueued: false,
+          winAmt: hasCashed ? bet * targetX : 0,
+          color: "#0ea5e9"
+        });
+      });
+
+      return rows;
+    }
+
+    function avRandomizeLiveCount() {
+      const cnt = document.getElementById("av-live-player-count");
+      const stack = document.getElementById("av-avatar-stack");
+      const registeredCount = Object.keys(state.users || {}).length;
+      const myActivePanels = avPanels.filter(p => p.state === "active" || p.state === "queued" || p.cashedOut).length;
+
+      if (cnt) {
+        const baseRandom = 120 + Math.floor(Math.random() * 120);
+        cnt.textContent = baseRandom + registeredCount + myActivePanels;
+      }
+      if (stack) {
+        const letters = ["E", "M", "A", "K", "S", "T", "Y"];
+        stack.innerHTML = [0, 1, 2].map(() =>
+          `<div class="av-avatar" style="background:${avRandomAvatarColor()}">${letters[Math.floor(Math.random() * letters.length)]}</div>`
+        ).join("");
+      }
+    }
+
+    function avSwitchFeedTab(tab) {
+      avActiveFeedTab = tab;
+      ["all", "previous", "top"].forEach(t => {
+        const el = document.getElementById(`av-tab-${t}`);
+        if (el) el.classList.toggle("active", t === tab);
+      });
+      if (avCurrentRoundInfo) avRenderBetsFeed(avCurrentRoundInfo);
+    }
+
+    function avRenderBetsFeed(info) {
+      const list = document.getElementById("av-bets-feed-list");
+      if (!list) return;
+
+      const userRows = avGetRealUserRows(info);
+      const simRows = avSimulatedBets.map((b, i) => {
+        const hasCashed = Boolean(info && info.phase !== "waiting" && info.multiplier >= b.targetX);
+        return {
+          id: `sim-${i}`,
+          isYou: false,
+          isRealUser: false,
+          name: b.name,
+          bet: b.bet,
+          targetX: b.targetX,
+          hasCashed,
+          isQueued: false,
+          winAmt: hasCashed ? b.bet * b.targetX : 0,
+          color: b.color
+        };
+      });
+
+      let combined = [...userRows, ...simRows];
+      if (avActiveFeedTab === "top") {
+        combined = [...combined].sort((a, b) => (b.winAmt || b.bet) - (a.winAmt || a.bet));
+      }
+
+      let cashedCount = 0;
+      let totalWin = 0;
+
+      list.innerHTML = combined.map(b => {
+        if (b.hasCashed) {
+          cashedCount++;
+          totalWin += Number(b.winAmt || 0);
+        }
+
+        const badge = b.isYou
+          ? `<span style="margin-left:4px;font-size:9px;padding:1px 5px;border-radius:999px;background:#e50539;color:#fff;font-weight:800;">YOU</span>`
+          : (b.isRealUser
+            ? `<span style="margin-left:4px;font-size:8.5px;padding:1px 4px;border-radius:999px;background:#0f2942;color:#38bdf8;font-weight:700;">USER</span>`
+            : "");
+
+        let multCell = `<span style="color:#555;">-</span>`;
+        if (b.isQueued && (!info || info.phase === "flying")) {
+          multCell = `<span style="font-size:9.5px;color:#f59e0b;font-weight:700;">NEXT</span>`;
+        } else if (b.hasCashed) {
+          multCell = `<span style="font-size:10.5px;font-weight:800;padding:1px 5px;border-radius:4px;background:#142914;color:#3ce016;">${Number(b.targetX).toFixed(2)}x</span>`;
+        }
+
+        const winCell = b.hasCashed ? avFormatETB(b.winAmt) : "";
+
+        return `
+          <div class="av-feed-row ${b.hasCashed ? "cashed" : ""}" style="${b.isYou ? "border-left:3px solid #e50539;background:rgba(229,5,57,0.12);" : ""}">
+            <div style="display:flex;align-items:center;gap:6px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+              <div style="width:16px;height:16px;border-radius:999px;background:${b.color};display:grid;place-items:center;font-size:8px;font-weight:800;color:#fff;flex-shrink:0;">${b.name[0].toUpperCase()}</div>
+              <span>${escapeAttr(b.name)}</span>${badge}
+            </div>
+            <div style="text-align:right;font-weight:700;color:#fff;">${avFormatETB(b.bet)}</div>
+            <div style="text-align:center;">${multCell}</div>
+            <div style="text-align:right;font-weight:800;color:#3ce016;">${winCell}</div>
+          </div>
+        `;
+      }).join("");
+
+      const totalCount = combined.length;
+      document.getElementById("av-feed-bet-count").textContent = `${cashedCount}/${totalCount} Bets`;
+      document.getElementById("av-feed-total-win").textContent = avFormatETB(totalWin);
+      document.getElementById("av-feed-progress-bar").style.width = `${Math.min(100, (cashedCount / Math.max(1, totalCount)) * 100)}%`;
+    }
+
+    function avGameLoop() {
+      if (!avActive) { avLoopRunning = false; return; }
+      const now = Date.now();
+      const info = avGetRoundInfoFromUTC(now);
+      avCurrentRoundInfo = info;
+
+      if (info.roundId !== avLastRecordedRoundId) {
+        avLastRecordedRoundId = info.roundId;
+        avGenerateSimulatedBets();
+        avPanels.forEach(p => {
+          if (p.state === "queued") {
+            p.state = "active";
+            p.betPlacedForRound = info.roundId;
+            p.cashedOut = false;
+            p.cashOutMult = null;
+          }
+        });
+      }
+
+      if (info.phase === "crashed" && avLastPhase === "flying") {
+        avHistoryMultipliers.unshift(info.crashPoint);
+        if (avHistoryMultipliers.length > 20) avHistoryMultipliers.pop();
+        avRenderHistory();
+        avPanels.forEach(p => { if (p.state === "active") p.state = "idle"; });
+      }
+
+      if (info.phase === "flying") {
+        avPanels.forEach((p, idx) => {
+          if (p.state === "active" && p.mode === "auto") {
+            const target = parseFloat(document.getElementById(`av-p${idx}-auto-mult`).value) || 2.00;
+            if (info.multiplier >= target) avCashOutPanel(idx, target);
+          }
+        });
+      }
+
+      if (now - avLastPlayerRandomize > 4000) {
+        avLastPlayerRandomize = now;
+        avRandomizeLiveCount();
+      }
+
+      const wEl = document.getElementById("av-phase-waiting");
+      const fEl = document.getElementById("av-phase-flying");
+      const cEl = document.getElementById("av-phase-crashed");
+      const aura = document.getElementById("av-stage-aura");
+
+      if (info.phase === "waiting") {
+        wEl.classList.remove("av-hidden"); fEl.classList.add("av-hidden"); cEl.classList.add("av-hidden");
+        aura.style.opacity = "0";
+        document.getElementById("av-wait-progress").style.width = `${Math.max(0, (info.waitRemainingMs / AV_WAIT_DURATION_MS) * 100)}%`;
+        document.getElementById("av-wait-text").textContent = `WAITING FOR NEXT ROUND (${(info.waitRemainingMs / 1000).toFixed(1)}s)`;
+      } else if (info.phase === "flying") {
+        wEl.classList.add("av-hidden"); fEl.classList.remove("av-hidden"); cEl.classList.add("av-hidden");
+        document.getElementById("av-multiplier-display").textContent = `${info.multiplier.toFixed(2)}x`;
+        aura.style.opacity = "0.45";
+        aura.style.background = info.multiplier >= 10 ? "#f050b8" : (info.multiplier >= 2 ? "#7b2cbf" : "#0096c7");
+      } else {
+        wEl.classList.add("av-hidden"); fEl.classList.add("av-hidden"); cEl.classList.remove("av-hidden");
+        document.getElementById("av-crash-multiplier-display").textContent = `${info.crashPoint.toFixed(2)}x`;
+        aura.style.opacity = "0.35";
+        aura.style.background = "#e50539";
+      }
+
+      avDrawFlightScene(info);
+      avUpdatePanelButtonUI(0, info);
+      avUpdatePanelButtonUI(1, info);
+      if (now - avLastFeedUpdate > 250) { avLastFeedUpdate = now; avRenderBetsFeed(info); }
+      avLastPhase = info.phase;
+      requestAnimationFrame(avGameLoop);
+    }
+
+    // Global Cashback Timer (UTC/EAT global time synced, resets daily at 00:00 EAT / 21:00 UTC + auto-credits 10% cashback once per day)
+    const CASHBACK_STORAGE_KEY = "hagere_cashback_claims_v1";
+    let globalNowOffsetMs = 0;
+    const DAILY_RESET_UTC_HOUR = 21; // 21:00 UTC = 00:00 EAT (ከሌሊቱ 6 ሰዓት)
+    let cashbackCreditInFlight = false;
+
+    function loadCashbackClaims() {
+      try {
+        const raw = localStorage.getItem(CASHBACK_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCashbackClaims(claims) {
+      try {
+        localStorage.setItem(CASHBACK_STORAGE_KEY, JSON.stringify(claims));
+      } catch (e) {}
+    }
+
+    function getEatDayKey(nowMs) {
+      const eatDate = new Date(nowMs + 3 * 3600 * 1000);
+      const y = eatDate.getUTCFullYear();
+      const m = String(eatDate.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(eatDate.getUTCDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getNextGlobalCashbackTargetMs(nowMs) {
+      const d = new Date(nowMs);
+      let target = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), DAILY_RESET_UTC_HOUR, 0, 0, 0);
+      if (target <= nowMs) {
+        target += 24 * 3600 * 1000;
+      }
+      return target;
+    }
+
+    async function syncGlobalCashbackTimer() {
+      const endpoints = [
+        "https://worldtimeapi.org/api/timezone/Etc/UTC",
+        "https://timeapi.io/api/time/current/zone?timeZone=UTC"
+      ];
+      for (const url of endpoints) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 3000);
+          const res = await fetch(url, { cache: "no-store", signal: controller.signal });
+          clearTimeout(timeoutId);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const iso = data.utc_datetime || data.datetime || data.dateTime || "";
+          const parsed = Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(iso) ? iso : iso + "Z");
+          if (Number.isFinite(parsed)) {
+            globalNowOffsetMs = parsed - Date.now();
+            return;
+          }
+        } catch (e) {}
+      }
+    }
+
+    async function processDailyCashbackAtReset(nowGlobalMs) {
+      if (cashbackCreditInFlight) return;
+      const user = getCurrentUser();
+      if (!isLoggedIn || !user || !user.phone) return;
+      if (state.promo && state.promo.enabled === false) return;
+
+      const dayKey = getEatDayKey(nowGlobalMs);
+      const claims = loadCashbackClaims();
+      const userKey = `${user.phone}:${dayKey}`;
+      if (claims[userKey]) return;
+
+      // Eligible ONLY for users who deposited and lost (excludes WITHDRAW)
+      const txs = Array.isArray(user.transactions) ? user.transactions : [];
+      const approvedDeposits = txs
+        .filter(t => t && t.type === "DEPOSIT" && String(t.status || "").toUpperCase() === "APPROVED")
+        .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+      const explicitLosses = txs
+        .filter(t => t && (t.type === "LOSS" || t.type === "BET_LOSS"))
+        .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+      const totalBalance = Number(user.walletBalance || 0) + Number(user.affCommission || 0);
+      const netLostFromDeposit = Math.max(0, approvedDeposits - totalBalance);
+      const eligibleLoss = Math.max(explicitLosses, netLostFromDeposit);
+
+      if (approvedDeposits < 100 || eligibleLoss < 100) return;
+
+      const cashbackAmount = Math.round(eligibleLoss * 0.10);
+      if (cashbackAmount <= 0) return;
+
+      cashbackCreditInFlight = true;
+      try {
+        claims[userKey] = { amount: cashbackAmount, creditedAt: formatDateTime() };
+        saveCashbackClaims(claims);
+
+        user.walletBalance = Number(user.walletBalance || 0) + cashbackAmount;
+        const nowStr = formatDateTime();
+        const txItem = {
+          id: "CB-" + dayKey.replace(/-/g, "") + "-" + Date.now().toString().slice(-4),
+          type: "CASHBACK",
+          method: "Sharp 00:00 EAT Deposit-Loss Cashback (10%)",
+          amount: cashbackAmount,
+          phone: user.phone,
+          datetime: nowStr,
+          date: nowStr,
+          status: "CREDITED"
+        };
+        user.transactions = Array.isArray(user.transactions) ? user.transactions : [];
+        user.transactions.unshift(txItem);
+
+        await syncUserToSupabase(user);
+        await recordTransactionToSupabase(user, txItem);
+        saveState();
+        renderHeader();
+        if (document.getElementById("view-profile")?.classList.contains("active")) {
+          renderProfileHub();
+        }
+        if (typeof avUpdateBalanceUI === "function") avUpdateBalanceUI();
+        showToast(`🎁 Cashback ETB ${cashbackAmount.toLocaleString()} credited to your account!`);
+      } finally {
+        cashbackCreditInFlight = false;
+      }
+    }
+
+    let lastCashbackTriggerDayKey = "";
+
+    function renderCashbackTimer() {
+      const timerEl = document.getElementById("timer");
+      if (!timerEl) return;
+      const nowGlobalMs = Date.now() + globalNowOffsetMs;
+      const targetMs = getNextGlobalCashbackTargetMs(nowGlobalMs);
+      const diffSec = Math.max(0, Math.floor((targetMs - nowGlobalMs) / 1000));
+      const h = String(Math.floor(diffSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
+      const s = String(diffSec % 60).padStart(2, "0");
+      timerEl.textContent = `${h}h : ${m}m : ${s}s`;
+
+      // New EAT day (ከሌሊቱ 6 ሰዓት): run cashback, even if the tab was asleep at midnight
+      const dayKey = getEatDayKey(nowGlobalMs);
+      if (lastCashbackTriggerDayKey && lastCashbackTriggerDayKey !== dayKey) {
+        processDailyCashbackAtReset(nowGlobalMs);
+      }
+      lastCashbackTriggerDayKey = dayKey;
+    }
+
+    renderCashbackTimer();
+    syncGlobalCashbackTimer().then(() => {
+      renderCashbackTimer();
+      processDailyCashbackAtReset(Date.now() + globalNowOffsetMs);
+    });
+    setInterval(renderCashbackTimer, 1000);
+    setInterval(syncGlobalCashbackTimer, 60000);
+    detectReferralFromUrl();
+    renderHeader();
+    renderPromoUI();
+    renderGames();
+    if (isLoggedIn) {
+      renderProfileHub();
+    }
+    if (sessionStorage.getItem("hagere_admin_unlocked") === "1") {
+      adminUnlocked = true;
+    }
+    fetchGamesFromSupabase();
+    fetchRequestsFromSupabase();
+    fetchPromoFromSupabase();
+    syncUsersFromSupabase();
+    subscribeRealtime();
+  </script>
+</body>
+</html>
