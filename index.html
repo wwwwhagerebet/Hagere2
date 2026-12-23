@@ -1138,18 +1138,20 @@
       } catch (e) { showToast('ማስተካከል አልተሳካም'); }
     }
 
-    async function extendLottery(id) {
+    async function extendLottery(id, days = 14) {
+      if (days < 0 && !confirm('ከዚህ እጣ 14 ቀን ይቀነስ? የቀረው ጊዜ ከ14 ቀን ካነሰ ሽያጩ ወዲያው ይዘጋል።')) return;
       try {
-        const r = await rpc('admin_extend_lottery', { p_pin: state.adminPin, p_lottery_id: id, p_days: 14 });
+        const r = await rpc('admin_extend_lottery', { p_pin: state.adminPin, p_lottery_id: id, p_days: days });
         if (!r.ok) return showToast(errText(r.error));
         await loadData();
-        showToast('14 ቀን ተጨምሯል');
+        showToast(days > 0 ? '14 ቀን ተጨምሯል' : '14 ቀን ተቀንሷል');
       } catch (e) { showToast('ማስተካከል አልተሳካም'); }
     }
 
     function renderAdminOrders() {
       const extend = state.lotteries.map(l =>
-        `<button style="margin:0 6px 10px 0;font-size:12px;" onclick="extendLottery('${esc(l.id)}')">⏱ ${esc(l.name)} +14 ቀን</button>`).join('');
+        `<button style="margin:0 6px 10px 0;font-size:12px;" onclick="extendLottery('${esc(l.id)}')">⏱ ${esc(l.name)} +14 ቀን</button>` +
+        `<button style="margin:0 6px 10px 0;font-size:12px;color:var(--danger);" onclick="extendLottery('${esc(l.id)}', -14)">⏱ ${esc(l.name)} −14 ቀን</button><br>`).join('');
       if (!state.adminOrders.length) {
         $('adminOrdersList').innerHTML = extend + '<div style="color:var(--muted);font-size:13px;text-align:center;padding:16px;">ምንም የትኬት ጥያቄ የለም።</div>';
         return;
@@ -1292,6 +1294,9 @@
     renderOrders();
     loadData();
     setInterval(updateTimers, 1000);
+    // ሌላ ዲቫይስ ላይ የተደረገ ለውጥ በራሱ እንዲታይ፦ በየ15 ሰከንዱና ገጹ ሲከፈት ዳታውን ያድሳል
+    setInterval(() => { if (!document.hidden) loadData(); }, 15000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) loadData(); });
   </script>
 </body>
 </html>
