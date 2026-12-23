@@ -714,8 +714,8 @@
         pickerBtns[0].textContent = d.randomPick;
         pickerBtns[1].textContent = d.clearPick;
       }
-      document.querySelector('#stepPickNumbers > div:nth-of-type(3) > span:first-child').textContent = d.pickedLabel;
-      document.querySelector('.secondary-gold-btn').textContent = d.continueCheckout;
+      $('pickedCountPrice').previousElementSibling.textContent = d.pickedLabel;
+      document.querySelector('#stepPickNumbers .secondary-gold-btn').textContent = d.continueCheckout;
       document.querySelector('#stepCheckout > button').textContent = d.changeNums;
       const sumLines = document.querySelectorAll('.checkout-line > span:first-child');
       if (sumLines.length === 2) {
@@ -849,8 +849,11 @@
     function openModal(id) { $(id).classList.add('open'); }
     function closeModal(id) { $(id).classList.remove('open'); }
 
+    const hasRegistered = () => { try { return localStorage.getItem('abat_registered') === '1'; } catch (e) { return false; } };
+    const markRegistered = () => { try { localStorage.setItem('abat_registered', '1'); } catch (e) {} };
+
     function openAuthModal(mode) {
-      state.authMode = mode === 'signup' ? 'signup' : 'signin';
+      state.authMode = mode === 'signup' && !hasRegistered() ? 'signup' : 'signin';
       $('authPhone').value = state.user?.phone || '';
       $('authPassword').value = '';
       syncAuthModalLabels();
@@ -867,6 +870,7 @@
       $('authSubmitBtn').textContent = isUp ? d.regBtn : d.loginBtn;
       $('authSwitchText').textContent = isUp ? d.haveAccText : d.noAccText;
       $('authSwitchBtn').textContent = isUp ? d.switchToLogin : d.switchToReg;
+      $('authSwitchBtn').parentElement.style.display = hasRegistered() ? 'none' : 'block';
     }
 
     const getLottery = id => state.lotteries.find(l => l.id === id);
@@ -974,7 +978,7 @@
         if (locks.get(n) === 'taken') return `<button type="button" class="num-btn taken-num" disabled title="ተይዟል">${n} 🔒</button>`;
         if (locks.get(n) === 'pending') return `<button type="button" class="num-btn pending-num" disabled title="በመጠባበቅ ላይ">${n} ⏳</button>`;
         return `<button type="button" class="num-btn ${selectedNumbers.includes(n) ? 'selected' : ''}" onclick="toggleNum(${n})">${n}</button>`;
-      }).join('') || '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:12px;">${esc(t().noNumFound)}</div>';
+      }).join('') || `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:12px;">${esc(t().noNumFound)}</div>`;
     }
 
     function toggleNum(n) {
@@ -1176,17 +1180,20 @@
 
       const syntheticEmail = normPhone + '@abat.et';
       const displayPhone = '0' + normPhone.slice(3);
-      const path = state.authMode === 'signup' ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password';
-
       try {
-        const data = await api(path, {
+        // ምዝገባ በ register function ይከናወናል (ኢሜል አይላክም)፤ ከዚያ ወዲያው ይገባል።
+        if (state.authMode === 'signup') {
+          await api('/functions/v1/register', { method: 'POST', body: { phone: normPhone, password } });
+          markRegistered();
+        }
+        const data = await api('/auth/v1/token?grant_type=password', {
           method: 'POST',
           body: { email: syntheticEmail, password }
         });
         $('authPassword').value = '';
         if (!data.access_token) {
           closeModal('authModal');
-          return showToast('አካውንቱ ተመዝግቧል፤ እባክዎ በሎጊን ይግቡ');
+          return showToast('ምዝገባው አልተጠናቀቀም፤ አድሚኑን ያነጋግሩ');
         }
         state.user = {
           id: data.user.id,
@@ -1195,13 +1202,20 @@
           access_token: data.access_token
         };
         state.orders = [];
+        markRegistered();
         updateUserUI();
         closeModal('authModal');
         await loadSettings();
         await loadData();
         showToast(state.authMode === 'signup' ? 'በተሳካ ሁኔታ ተመዝግበዋል!' : 'በተሳካ ሁኔታ ገብተዋል!');
       } catch (e) {
-        showToast(e.message);
+        if (/already registered/i.test(e.message)) {
+          state.authMode = 'signin';
+          syncAuthModalLabels();
+          return showToast('ይህ ስልክ ቁጥር ተመዝግቧል፤ በሎጊን ይግቡ');
+        }
+        if (/invalid login/i.test(e.message)) return showToast('ስልክ ቁጥር ወይም የይለፍ ቃል ተሳስቷል');
+        showToast('አልተሳካም፤ ትንሽ ቆይተው እንደገና ይሞክሩ');
       }
     }
 
@@ -1221,6 +1235,8 @@
       $('accountInfo').textContent = state.user ? d.loggedInAs(display) : d.notLoggedIn;
       $('signOutBtn').style.display = state.user ? 'block' : 'none';
       $('topAuthButtons').style.display = state.user ? 'none' : 'flex';
+      document.querySelectorAll('#topAuthButtons .register, #viewAccount .secondary-gold-btn')
+        .forEach(b => b.style.display = hasRegistered() ? 'none' : '');
     }
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
