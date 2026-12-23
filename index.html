@@ -1130,11 +1130,21 @@
       showToast('አድሚን ፓኔል ተቆልፏል');
     }
 
+    async function deleteOrder(orderId) {
+      if (!confirm('ማስጠንቀቂያ፦ ይህ ትዕዛዝ እስከመጨረሻው ይጠፋል፤ መመለስ አይቻልም። የያዛቸው ቁጥሮችም ለሽያጭ ይለቀቃሉ። ይጥፋ?')) return;
+      try {
+        const r = await rpc('admin_delete_order', { p_pin: state.adminPin, p_order_id: orderId });
+        if (!r.ok) return showToast(errText(r.error));
+        if (await refreshAdmin()) showToast('ትዕዛዙ ጠፍቷል');
+      } catch (e) { showToast('ማጥፋት አልተሳካም'); }
+    }
+
     async function setOrderStatus(orderId, status) {
+      if (status === 'rejected' && !confirm('ውድቅ ሲደረግ ትዕዛዙ እስከመጨረሻው ይጠፋል። ይቀጥል?')) return;
       try {
         const r = await rpc('admin_set_status', { p_pin: state.adminPin, p_order_id: orderId, p_status: status });
         if (!r.ok) return showToast(errText(r.error));
-        if (await refreshAdmin()) showToast(status === 'approved' ? 'ትኬት ጸድቋል እና ቁጥሮቹ ተይዘዋል!' : 'ትኬት ውድቅ ተደርጓል');
+        if (await refreshAdmin()) showToast(status === 'approved' ? 'ትኬት ጸድቋል እና ቁጥሮቹ ተይዘዋል!' : 'ትዕዛዙ ውድቅ ተደርጎ ጠፍቷል');
       } catch (e) { showToast('ማስተካከል አልተሳካም'); }
     }
 
@@ -1169,6 +1179,7 @@
             ${receiptButton(o, 'ደረሰኝ ፎቶ')}
             <button style="flex:1;background:var(--emerald);color:#052e16;border:none;font-weight:800;" onclick="setOrderStatus('${esc(o.id)}','approved')">✅ Approve</button>
             <button style="flex:1;background:var(--danger);color:#fff;border:none;font-weight:800;" onclick="setOrderStatus('${esc(o.id)}','rejected')">❌ Reject</button>
+            <button style="border:1px solid var(--danger);color:var(--danger);" onclick="deleteOrder('${esc(o.id)}')">🗑️ Delete</button>
           </div>
         </div>`).join('');
     }
